@@ -11,7 +11,15 @@ export type Watched = {
   tokens: Record<Address, Known & { name?: string; byHand?: true }>
   /** Permissions that the owner was told about. */
   rights: string[]
+  /** Who this wallet paid, the newest first. An address that only looks like one of them is a trap. */
+  known?: Address[]
+  /** Traps that the owner was told about. */
+  traps?: Address[]
+  /** The ETH at the last look, in wei. */
+  eth?: string
 }
+/** News that the owner can turn off: money that leaves, and dollars that come in. */
+export type Topic = 'out' | 'in'
 export type Note = { at: number; wallet: Address; text: string; path?: string }
 export type Account = {
   owner: Address
@@ -21,6 +29,8 @@ export type Account = {
   devices: { key: string; push?: Subscription }[]
   /** Fingerprint of the key for programs. */
   api?: string
+  /** News that the owner does not want. */
+  quiet?: Topic[]
   /** The newest first. */
   notes: Note[]
   /** Since when the wallet holds too few $TUFF. */

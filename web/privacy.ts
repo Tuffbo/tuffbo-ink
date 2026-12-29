@@ -35,7 +35,7 @@ export const LEAVES: Record<ToolId, { to: string; what: string }[]> = {
   watch: [
     {
       to: 'Our server',
-      what: 'your wallet address, what it should watch, and where your browser gets notifications. It keeps them, together with the warnings, until you press "Stop and delete"',
+      what: 'your wallet address, what it should watch, and where your browser gets notifications. It keeps them, together with the warnings and up to 200 addresses you paid, until you press "Stop and delete"',
     },
     {
       to: 'The notification service of your browser',

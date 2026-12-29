@@ -177,6 +177,7 @@ function OnDuty({ secret, onLeave, onMood }: { secret: string; onLeave(why?: str
         <>
           <NoticeSwitch secret={secret} on={state.pushes} onChange={() => setRound((n) => n + 1)} />
           <Warnings notes={state.notes} />
+          <Topics quiet={state.quiet} change={change} />
           <Wallets state={state} change={change} />
           <MoreBrowsers secret={secret} />
           <ApiKey secret={secret} has={state.hasApiKey} />
@@ -241,6 +242,12 @@ function NoticeSwitch({ secret, on, onChange }: { secret: string; on: boolean; o
   )
 }
 
+const buttonFor = (path: string) => {
+  if (path.startsWith('/let-go/')) return WATCH.warnings.letGo
+  if (path.startsWith('/bite-first/')) return WATCH.warnings.look
+  return WATCH.warnings.open
+}
+
 function Warnings({ notes }: { notes: GuardState['notes'] }) {
   return (
     <section>
@@ -256,7 +263,7 @@ function Warnings({ notes }: { notes: GuardState['notes'] }) {
               </span>
               {path && (
                 <button type="button" onClick={() => goTo(path)}>
-                  {path.startsWith('/let-go/') ? WATCH.warnings.letGo : WATCH.warnings.look}
+                  {buttonFor(path)}
                 </button>
               )}
               <small>
@@ -266,6 +273,25 @@ function Warnings({ notes }: { notes: GuardState['notes'] }) {
           ))}
         </ul>
       )}
+    </section>
+  )
+}
+
+function Topics({ quiet, change }: { quiet: GuardState['quiet']; change: Change }) {
+  return (
+    <section>
+      <h3>{WATCH.topics.title}</h3>
+      {(['out', 'in'] as const).map((topic) => (
+        <label key={topic} className="switch">
+          <input
+            type="checkbox"
+            checked={!quiet.includes(topic)}
+            onChange={(event) => void change({ do: 'quiet', topic, on: !event.target.checked })}
+          />
+          <span>{WATCH.topics[topic]}</span>
+        </label>
+      ))}
+      <p className="note">{WATCH.topics.always}</p>
     </section>
   )
 }

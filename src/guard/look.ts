@@ -1,7 +1,7 @@
 import { encodeFunctionData, erc20Abi, type Address, type PublicClient } from 'viem'
 import { bite, textIn } from '../bite/bite.ts'
 import type { CheckId, Finding } from '../bite/types.ts'
-import { askMany } from '../wallet/calls.ts'
+import { askMany, numberIn } from '../wallet/calls.ts'
 
 export type Look = {
   dangers: CheckId[]
@@ -63,6 +63,20 @@ export const plainName = (symbol: string | null, token: Address): string =>
   symbol && /^[\w$.-]{1,12}$/.test(symbol) && !/\.[a-z]{2,}$/i.test(symbol)
     ? symbol
     : `${token.slice(0, 6)}…${token.slice(-4)}`
+
+export async function readDecimals(client: PublicClient, tokens: Address[]): Promise<Map<Address, number>> {
+  const data = encodeFunctionData({ abi: erc20Abi, functionName: 'decimals' })
+  const answers = await askMany(
+    client,
+    tokens.map((to) => ({ to, data })),
+  )
+  const found = new Map<Address, number>()
+  tokens.forEach((token, i) => {
+    const decimals = numberIn(answers[i])
+    if (decimals !== null && decimals <= 36n) found.set(token, Number(decimals))
+  })
+  return found
+}
 
 export async function readNames(client: PublicClient, tokens: Address[]): Promise<Map<Address, string>> {
   const data = encodeFunctionData({ abi: erc20Abi, functionName: 'symbol' })

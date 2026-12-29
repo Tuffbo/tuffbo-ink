@@ -79,6 +79,8 @@ export function openGuardDoor({
       }
       case 'token':
         return guard.setToken(key, text('address'), isOn)
+      case 'quiet':
+        return guard.setQuiet(key, text('topic'), isOn)
       case 'wallet':
         return guard.setWallet(key, text('address'), isOn)
       case 'api-key':

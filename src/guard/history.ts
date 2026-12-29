@@ -10,7 +10,24 @@ import {
 } from 'viem'
 import { PERMIT2, type Approval } from '../wallet/approvals.ts'
 
-type Log = { address: Address; topics: Hex[] }
+type Log = {
+  address: Address
+  topics: Hex[]
+  data: Hex
+  transactionHash: Hex
+  blockNumber: Hex
+  logIndex: Hex
+}
+export type Move = {
+  owner: Address
+  /** Who sent it or got it. */
+  other: Address
+  token: Address
+  amount: bigint
+  isOut: boolean
+  tx: Hex
+  block: number
+}
 export type Right = { owner: Address; token: Address; spender: Address; via: Approval['via'] }
 
 /** The node answers for at most 10,000 blocks at once. */
@@ -47,21 +64,35 @@ async function read(
   return (await Promise.all(questions)).flat()
 }
 
-/** The tokens that came into each wallet. NFTs have a fourth topic and are left out. */
-export async function readArrivals(
+/** Every transfer of a token from or to these wallets, oldest first. NFTs have a fourth topic and are left out. */
+export async function readMoves(
   old: PublicClient,
   owners: Address[],
   from: bigint,
   to: bigint,
-): Promise<{ owner: Address; token: Address }[]> {
-  const logs = await read(old, from, to, owners, (who) => ({ topics: [TRANSFER, null, who] }))
-  const seen = new Map<string, { owner: Address; token: Address }>()
-  for (const { address, topics } of logs)
-    if (topics.length === 3) {
-      const found = { owner: addressIn(topics[2]!), token: getAddress(address) }
-      seen.set(`${found.owner}:${found.token}`, found)
+): Promise<Move[]> {
+  const [left, came] = await Promise.all([
+    read(old, from, to, owners, (who) => ({ topics: [TRANSFER, who] })),
+    read(old, from, to, owners, (who) => ({ topics: [TRANSFER, null, who] })),
+  ])
+  const moveIn = (log: Log, isOut: boolean) => {
+    const [sender, taker] = [addressIn(log.topics[1]!), addressIn(log.topics[2]!)]
+    return {
+      owner: isOut ? sender : taker,
+      other: isOut ? taker : sender,
+      token: getAddress(log.address),
+      amount: log.data.length === 66 ? BigInt(log.data) : 0n,
+      isOut,
+      tx: log.transactionHash,
+      block: Number(log.blockNumber),
+      place: Number(log.logIndex),
     }
-  return [...seen.values()]
+  }
+  const isPlain = ({ topics }: Log) => topics.length === 3
+  return [
+    ...left.filter(isPlain).map((log) => moveIn(log, true)),
+    ...came.filter(isPlain).map((log) => moveIn(log, false)),
+  ].sort((a, b) => a.block - b.block || a.place - b.place)
 }
 
 /** The permissions that each wallet gave, in the token itself or through Permit2. They may be used up or taken back by now. */

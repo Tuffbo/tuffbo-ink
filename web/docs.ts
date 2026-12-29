@@ -350,6 +350,27 @@ export const DOCS: Topic[] = [
       ],
     },
     {
+      title: 'The alarms for your money',
+      list: [
+        [
+          'Money leaves',
+          'You hear about it when ETH, dollars, or a token with a real pool goes out. Your own payments and trades count too, so you can turn this one off.',
+        ],
+        [
+          'You got paid',
+          'You hear about it when USDC or USDT0 comes in, from $1 up. You can turn this one off too.',
+        ],
+        [
+          'A copied address',
+          'Scammers make an address with the same first and last characters as one you paid, and send you nothing or almost nothing. It then sits in your history and waits to be copied. We tell you when we see one.',
+        ],
+        [
+          'If it wasn’t you',
+          'We can’t stop a payment that’s already on Ink. Take back your permissions, and move what’s left to a new wallet with a new recovery phrase.',
+        ],
+      ],
+    },
+    {
       title: 'What it can and can’t do',
       list: [
         [
@@ -411,7 +432,11 @@ export const DOCS: Topic[] = [
             'Hold 100,000',
             'Night Watch tests the tokens in your wallet all day and night and warns you when one turns bad.',
           ],
-          ['Also 100,000', 'A key for your own bot or AI agent, with 100 token checks a day.'],
+          [
+            'Alarms',
+            'Also from 100,000. A notification when money leaves your wallet, when you get paid in dollars, and when a copied address shows up in your history.',
+          ],
+          ['Bot key', 'Also from 100,000. Your own bot or AI agent gets 100 token checks a day.'],
           ['Hold 500,000', 'Night Watch looks after up to five more wallets.'],
           ['Not needed', 'The other eight tools are open to everyone.'],
           ['Always', 'You’ll never need the token to check something.'],

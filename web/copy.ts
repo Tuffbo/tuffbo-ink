@@ -286,10 +286,14 @@ export const HOME = {
         'Night Watch tests the tokens in your wallet all day and night, and sends you a warning when one turns bad.',
       ],
       [
-        'Also 100,000',
-        'A key for your own bot or AI agent. It gets 100 token checks a day without paying for each one.',
+        'Alarms',
+        'With the same 100,000, your phone tells you when money leaves your wallet, when you get paid, and when a scammer plants a copied address in your history.',
       ],
-      ['Hold 500,000', 'Night Watch looks after five more wallets, like your cold wallet or your partner’s.'],
+      [
+        'Bot key',
+        'Your own bot or AI agent gets 100 token checks a day without paying for each one. Also from 100,000.',
+      ],
+      ['Hold 500,000', 'Everything above for five more wallets, like your cold wallet or your partner’s.'],
       ['Always', 'You’ll never need the token to check something.'],
     ],
     status:
@@ -803,7 +807,7 @@ export const HOW: { title: string; text: string[] }[] = [
     title: 'Who can see what',
     text: [
       'Our server sees your internet address and when you visit. It keeps no log of either.',
-      'If you turn on Night Watch, our server keeps your wallet address, what it watches, and the warnings. Press "Stop and delete" and all of it is gone.',
+      'If you turn on Night Watch, our server keeps your wallet address, what it watches, up to 200 addresses you paid, and the warnings. Press "Stop and delete" and all of it is gone.',
       'The public Ink nodes see the addresses and tokens that you check, together with your internet address. A VPN or Tor hides where you are from them.',
       'DexScreener sees which token you check in Bite First.',
       'Your saved addresses never leave your device.',
@@ -936,11 +940,17 @@ export const WATCH = {
     title: 'What we tell you about',
     rows: [
       ['A token turns bad', 'You can’t sell it anymore, or somebody can take it from you.'],
-      ['The money leaves', 'More than half of the money you’d sell into is gone.'],
+      ['A pool runs dry', 'More than half of the money you’d sell into is gone.'],
       [
         'A new permission',
         'Something may now move your tokens. The warning takes you to the button that stops it.',
       ],
+      ['Money leaves', 'Tokens or ETH went out. If it wasn’t you, you can still save the rest.'],
+      [
+        'A copied address',
+        'Scammers put an address in your history that looks like one you paid. We tell you before you copy it.',
+      ],
+      ['You got paid', 'Dollars came in, for example through your Pay Link.'],
     ],
   },
   join: {
@@ -967,8 +977,15 @@ export const WATCH = {
   warnings: {
     title: 'Warnings',
     none: 'None so far.',
-    letGo: 'Take it back',
+    letGo: 'Look at permissions',
     look: 'Test it now',
+    open: 'Open',
+  },
+  topics: {
+    title: 'Also tell me when',
+    out: 'money leaves one of my wallets',
+    in: 'I get paid in dollars, from $1 up',
+    always: 'You always get warnings about bad tokens, new permissions, and copied addresses.',
   },
   wallets: {
     title: 'What we’re watching',

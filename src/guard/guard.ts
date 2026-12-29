@@ -12,14 +12,16 @@ import {
 } from 'viem'
 import { API_CHECKS_A_DAY, HOLD, MORE_WALLETS, OUR_TOKEN } from '../ourToken.ts'
 import { randomAddress } from '../bite/simulate.ts'
+import { DOLLARS } from '../pay/dollars.ts'
 import { rightIn, rightQuestion, type Spender } from '../wallet/approvals.ts'
 import { askMany, numberIn } from '../wallet/calls.ts'
-import { openBook, type Account, type Note, type Watched } from './book.ts'
-import { readArrivals, readRights, type Right } from './history.ts'
-import { both, compare, isNews, lookAt, readNames, type Look } from './look.ts'
+import { openBook, type Account, type Note, type Topic, type Watched } from './book.ts'
+import { readMoves, readRights, type Move, type Right } from './history.ts'
+import { both, compare, isNews, lookAt, readDecimals, readNames, type Look } from './look.ts'
 import { guardMessage, MESSAGE_LIFE_MS } from './message.ts'
+import { amountText, ethThatLeft, readTheMoves } from './moves.ts'
 import type { Pusher, Subscription } from './push.ts'
-import { aboutRight, aboutToken, SAY, type Taker } from './words.ts'
+import { aboutLeft, aboutPaid, aboutRight, aboutToken, aboutTraps, SAY, type Taker } from './words.ts'
 
 const MINUTE = 60_000
 const DAY = 24 * 60 * MINUTE
@@ -70,6 +72,7 @@ export type GuardState = {
   notes: Note[]
   pushes: boolean
   hasApiKey: boolean
+  quiet: Topic[]
 }
 export type Guard = ReturnType<typeof openGuard>
 type Reply<T> = T | { problem: Problem }
@@ -108,7 +111,7 @@ export function openGuard({
   const resting = new Map<Address, number>()
   const codes = new Map<Address, { code: string; until: number }>()
   const known = new Map(spenders.map((s) => [s.address.toLowerCase(), s]))
-  const wellKnown = new Set(trusted.map((t) => getAddress(t)))
+  const wellKnown = new Set([...trusted, ...DOLLARS.map((d) => d.address)].map((t) => getAddress(t)))
   let asked = new Map<Address, number>(),
     day = 0,
     stopped = false,
@@ -247,6 +250,7 @@ export function openGuard({
       notes: account.notes,
       pushes: device.push !== undefined,
       hasApiKey: account.api !== undefined,
+      quiet: account.quiet ?? [],
     }
   }
   /** Changes something for a browser that is signed in, and answers with the new state. */
@@ -265,6 +269,13 @@ export function openGuard({
   const setPush = (key: string, push: Subscription) =>
     change(key, ({ device }) => {
       device.push = push
+    })
+
+  const setQuiet = (key: string, topic: string, isQuiet: boolean) =>
+    change(key, ({ account }) => {
+      if (topic !== 'out' && topic !== 'in') return 'bad-request'
+      const others = (account.quiet ?? []).filter((t) => t !== topic)
+      account.quiet = isQuiet ? [...others, topic] : others
     })
 
   const setToken = (key: string, given: string, isOn: boolean) =>
@@ -347,7 +358,10 @@ export function openGuard({
       const isEnough = amount === null ? account.pausedAt === undefined : amount >= hold.watch
       if (isEnough && account.pausedAt !== undefined) {
         delete account.pausedAt
-        for (const wallet of account.wallets) if (wallet.seenTo > 0) wallet.seenTo = head
+        for (const wallet of account.wallets) {
+          if (wallet.seenTo > 0) wallet.seenTo = head
+          delete wallet.eth
+        }
         await tell(account, [{ wallet: account.owner, text: SAY.resumed }])
       } else if (!isEnough && account.pausedAt === undefined) {
         account.pausedAt = Date.now()
@@ -423,6 +437,15 @@ export function openGuard({
     return looks
   }
 
+  async function readEth(owners: Address[]): Promise<Map<Address, bigint>> {
+    const found = new Map<Address, bigint>()
+    await inTurns(owners, 10, async (address) => {
+      const amount = await client.getBalance({ address }).catch(() => null)
+      if (amount !== null) found.set(address, amount)
+    })
+    return found
+  }
+
   /** One walk around all wallets. */
   async function round(): Promise<void> {
     isAsked = false
@@ -436,12 +459,15 @@ export function openGuard({
     const from = last + 1n > start ? last + 1n : start
     const addresses = [...new Set(old.map((w) => w.address))]
     const [before, since, rights] = await Promise.all([
-      readArrivals(logs, [...new Set(unseen.map((w) => w.address))], start, head),
-      readArrivals(logs, addresses, from, head),
+      readMoves(logs, [...new Set(unseen.map((w) => w.address))], start, head),
+      readMoves(logs, addresses, from, head),
       readRights(logs, addresses, from, head),
     ])
+    const moves = new Map<Address, Move[]>()
+    for (const move of [...before, ...since]) moves.set(move.owner, [...(moves.get(move.owner) ?? []), move])
     const found = new Map<Address, Set<Address>>(wallets.map((w) => [w.address, new Set()]))
-    for (const { owner, token } of [...before, ...since, ...rights])
+    const came = [...before, ...since].filter(({ isOut }) => !isOut)
+    for (const { owner, token } of [...came, ...rights])
       if (!wellKnown.has(token)) found.get(owner)?.add(token)
 
     // Only tokens that are still in the wallet are watched, except those that the owner asked for.
@@ -461,8 +487,14 @@ export function openGuard({
     })
     const looks = await lookAtAll(held)
     const open = await openRights(rights)
-    const names = await readNames(client, [
-      ...new Set([...[...held.values()].flat(), ...open.map(({ right }) => right.token)]),
+    const sold = new Set(since.filter(({ isOut, amount }) => isOut && amount > 0n).map(({ token }) => token)),
+      worth = [...sold].filter((token) => wellKnown.has(token) || wallets.some((w) => w.tokens[token]?.usd))
+    const [names, decimals, eth] = await Promise.all([
+      readNames(client, [
+        ...new Set([...[...held.values()].flat(), ...open.map(({ right }) => right.token), ...worth]),
+      ]),
+      readDecimals(client, worth),
+      readEth([...new Set(wallets.map((w) => w.address))]),
     ])
 
     for (const account of [...accounts]) {
@@ -501,6 +533,33 @@ export function openGuard({
             text: aboutRight(names.get(right.token)!, taker),
             path: `/let-go/${wallet.address}/${right.token}/${right.spender}`,
           })
+        const isReal = (token: Address) => {
+          const watched = tokens[token] ?? before[token]
+          return wellKnown.has(token) || ((watched?.usd ?? 0) > 0 && watched!.told.length === 0)
+        }
+        const seen = readTheMoves(
+          wallet.address,
+          (moves.get(wallet.address) ?? []).filter((move) => move.block > wallet.seenTo),
+          { known: wallet.known ?? [], traps: wallet.traps ?? [] },
+          isReal,
+        )
+        const say = (text: string, path?: string) =>
+          notes.unshift({ wallet: wallet.address, text, ...(path && { path }) })
+        const textOf = (sum: (typeof seen.left)[number]) => amountText(sum, names, decimals)
+        const othersOf = (sums: typeof seen.left) => [...new Set(sums.flatMap(({ others }) => others))]
+        const now = eth.get(wallet.address) ?? null,
+          left = [...ethThatLeft(wallet.eth, now), ...seen.left]
+        if (!isFirst && seen.paid.length && !account.quiet?.includes('in'))
+          say(aboutPaid(seen.paid.map(textOf), othersOf(seen.paid)), '/dollar-account')
+        for (const text of aboutTraps(seen.traps.map((t) => ({ ...t, isPaid: t.isPaid && !isFirst }))))
+          say(text, '/smell-the-address')
+        if (!isFirst && left.length && !account.quiet?.includes('out'))
+          say(aboutLeft(left.map(textOf), othersOf(left)), `/let-go/${wallet.address}`)
+        wallet.known = seen.known
+        wallet.traps = [...new Set([...(wallet.traps ?? []), ...seen.traps.map(({ fake }) => fake)])].slice(
+          -200,
+        )
+        if (now !== null) wallet.eth = String(now)
         if (isFirst) notes.push({ wallet: wallet.address, text: SAY.ready(list.length) })
         wallet.tokens = tokens
         wallet.rights = [...wallet.rights, ...mine.map(({ key }) => key)].slice(-200)
@@ -530,6 +589,7 @@ export function openGuard({
     join,
     state,
     setPush,
+    setQuiet,
     setToken,
     setWallet,
     makeApiKey,

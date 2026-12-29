@@ -7,6 +7,7 @@ import {
   createWalletClient,
   encodeAbiParameters,
   erc20Abi,
+  getAddress,
   http,
   keccak256,
   numberToHex,
@@ -22,15 +23,18 @@ import { guardMessage } from '../src/guard/message.ts'
 import type { Notice, Pusher, Subscription } from '../src/guard/push.ts'
 import { HOLD, OUR_TOKEN } from '../src/ourToken.ts'
 import { openGuardDoor } from '../src/server/guardDoor.ts'
+import { DOLLARS } from '../src/pay/dollars.ts'
 import { startChain, type Chain } from './anvil.ts'
 
 let chain: Chain, client: PublicClient
+const USDC = DOLLARS[0]!.address
 beforeAll(async () => {
   chain = await startChain()
   client = createPublicClient({ transport: http(chain.rpcUrl), pollingInterval: 20 })
   // $TUFF has a fixed address, so the code of a plain token is put there.
   const code = await client.getCode({ address: await chain.deploy('NormalToken', ['Tuffbo', 'TUFF']) })
-  await client.request({ method: 'anvil_setCode', params: [OUR_TOKEN, code] } as never)
+  for (const address of [OUR_TOKEN, USDC])
+    await client.request({ method: 'anvil_setCode', params: [address, code] } as never)
 })
 afterAll(() => chain?.stop())
 
@@ -38,10 +42,10 @@ const slotOf = (owner: Address) =>
   keccak256(encodeAbiParameters([{ type: 'address' }, { type: 'uint256' }], [owner, BALANCES]))
 /** The place of the balances in the storage of the test token. */
 const BALANCES = 2n
-const giveTuff = (owner: Address, amount: bigint) =>
+const giveTuff = (owner: Address, amount: bigint, token = OUR_TOKEN) =>
   client.request({
     method: 'anvil_setStorageAt',
-    params: [OUR_TOKEN, slotOf(owner), numberToHex(amount, { size: 32 })],
+    params: [token, slotOf(owner), numberToHex(amount, { size: 32 })],
   } as never)
 const person = async (tuff: bigint = HOLD.watch) => {
   const account = privateKeyToAccount(generatePrivateKey())
@@ -473,4 +477,115 @@ test('a code stops working after ten minutes, and when the owner leaves', async 
   const made = guard.pair(key) as { code: string }
   guard.leave(key)
   expect(guard.join(made.code)).toEqual({ problem: 'bad-code' })
+})
+
+/** Sends a token as anybody, also as an address that nobody has the key of. */
+const move = async (from: Address, token: Address, to: Address, amount: bigint) => {
+  const ask = (method: string, params: unknown[]) => client.request({ method, params } as never)
+  await ask('anvil_impersonateAccount', [from])
+  await ask('anvil_setBalance', [from, numberToHex(parseEther('1'))])
+  const hash = await createWalletClient({ account: from, transport: http(chain.rpcUrl) }).writeContract({
+    address: token,
+    abi: erc20Abi,
+    functionName: 'transfer',
+    args: [to, amount],
+    chain: null,
+  })
+  await client.waitForTransactionReceipt({ hash })
+}
+const shortOf = (address: Address) => `${address.slice(0, 6)}…${address.slice(-4)}`
+/** The same first and last digits, and something else between them. */
+const twinOf = (address: Address) =>
+  getAddress(`${address.slice(0, 6)}${'7e'.repeat(16)}${address.slice(-4)}`.toLowerCase())
+
+test('money that leaves rings the alarm, and a worthless token can not fake it', async () => {
+  const { guard, looks, sent } = open(),
+    who = await person(),
+    other = (await person()).owner,
+    trash = await token(who.owner, 'TRASH')
+  looks.set(trash, { ...FINE, usd: 0, noPool: true })
+  await giveTuff(who.owner, 50_000_000n, USDC)
+  await signIn(guard, who)
+  await guard.round()
+  sent.length = 0
+  await move(who.owner, trash, other, 5n)
+  await client.request({
+    method: 'anvil_setBalance',
+    params: [who.owner, numberToHex(parseEther('1'))],
+  } as never)
+  await guard.round()
+  expect(sent).toEqual([])
+  await move(who.owner, USDC, other, 12_500_000n)
+  await client.request({
+    method: 'anvil_setBalance',
+    params: [who.owner, numberToHex(parseEther('0.4'))],
+  } as never)
+  await guard.round()
+  expect(sent).toHaveLength(1)
+  expect(sent[0]).toMatchObject({ path: `/let-go/${who.owner}` })
+  expect(sent[0]!.text).toMatch(/^0\.(6|59\d*) ETH and 12\.5 USDC left this wallet to /)
+  expect(sent[0]!.text).toContain(shortOf(other))
+  await guard.round()
+  expect(sent).toHaveLength(1)
+})
+test('dollars that come in are reported, dust is not, and both kinds of news can be turned off', async () => {
+  const { guard, sent } = open(),
+    who = await person(),
+    payer = (await person()).owner
+  await giveTuff(payer, 100_000_000n, USDC)
+  const key = await signIn(guard, who)
+  await guard.round()
+  sent.length = 0
+  await move(payer, USDC, who.owner, 1_000n)
+  await guard.round()
+  expect(sent).toEqual([])
+  await move(payer, USDC, who.owner, 25_000_000n)
+  await guard.round()
+  expect(sent).toEqual([
+    { text: `You got paid. 25 USDC came in from ${shortOf(payer)}.`, path: '/dollar-account' },
+  ])
+  expect(await guard.setQuiet(key, 'in', true)).toMatchObject({ quiet: ['in'] })
+  await guard.setQuiet(key, 'out', true)
+  await move(payer, USDC, who.owner, 25_000_000n)
+  await move(who.owner, USDC, payer, 2_000_000n)
+  await guard.round()
+  expect(sent).toHaveLength(1)
+  expect(await guard.setQuiet(key, 'in', false)).toMatchObject({ quiet: ['out'] })
+  expect(await guard.setQuiet(key, 'all', true)).toEqual({ problem: 'bad-request' })
+})
+test('an address that copies the ends of one you paid is a trap, and paying it is said loudly', async () => {
+  const { guard, looks, sent } = open(),
+    who = await person(),
+    friend = (await person()).owner,
+    fake = twinOf(friend),
+    trash = await token(who.owner, 'TRASH')
+  looks.set(trash, { ...FINE, usd: 0, noPool: true })
+  await giveTuff(who.owner, 50_000_000n, USDC)
+  await move(who.owner, USDC, friend, 2_000_000n)
+  await signIn(guard, who)
+  await guard.round()
+  sent.length = 0
+  await move(fake, trash, who.owner, 0n)
+  await guard.round()
+  expect(sent).toHaveLength(1)
+  expect(sent[0]!.text).toContain(`looks like ${shortOf(friend)} and put it in your history`)
+  await move(fake, trash, who.owner, 0n)
+  await guard.round()
+  expect(sent).toHaveLength(1)
+  await move(who.owner, USDC, fake, 3_000_000n)
+  await guard.round()
+  expect(sent[1]!.text).toContain(`You just paid ${shortOf(fake)}. It isn’t ${shortOf(friend)}`)
+})
+test('system contracts that share many zeros are no traps', async () => {
+  const { guard, sent } = open(),
+    who = await person()
+  await giveTuff(who.owner, 50_000_000n, USDC)
+  await signIn(guard, who)
+  await guard.round()
+  sent.length = 0
+  await move(who.owner, USDC, '0x4200000000000000000000000000000000000006', 2_000_000n)
+  await move(who.owner, USDC, '0x4200000000000000000000000000000000000010', 2_000_000n)
+  await guard.round()
+  expect(sent).toHaveLength(1)
+  expect(sent[0]!.text).toContain('left this wallet to 2 addresses')
 })

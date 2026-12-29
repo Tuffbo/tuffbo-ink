@@ -13,7 +13,7 @@ export const forgetKey = (): void => localStorage.removeItem(KEY)
 
 /** Asks our server. No answer is a problem like the others, so that nothing has to be caught. */
 export async function ask<T extends object = GuardState>(request: {
-  do: 'connect' | 'pair' | 'join' | 'state' | 'push' | 'token' | 'wallet' | 'api-key' | 'leave'
+  do: 'connect' | 'pair' | 'join' | 'state' | 'push' | 'quiet' | 'token' | 'wallet' | 'api-key' | 'leave'
   [more: string]: unknown
 }): Promise<T | Refused> {
   try {

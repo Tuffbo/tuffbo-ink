@@ -1,5 +1,7 @@
 import type { CheckId } from '../bite/types.ts'
 import type { News } from './look.ts'
+import type { Trap } from './moves.ts'
+import type { Address } from 'viem'
 
 const DANGERS: Record<CheckId, string> = {
   sell: 'We couldn’t sell it in our test. You may be stuck with it.',
@@ -27,6 +29,35 @@ export function aboutRight(name: string, taker: Taker): string {
         ? 'A contract we don’t know'
         : `${taker.name}, which ${taker.status === 'hacked' ? 'was hacked' : 'has closed'},`
   return `${who} can now take your ${name}. If you didn’t mean to allow that, take it back now.`
+}
+
+const short = (address: Address) => `${address.slice(0, 6)}…${address.slice(-4)}`
+const listed = (parts: string[]) =>
+  parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`
+const people = (others: Address[]) => (others.length === 1 ? short(others[0]!) : `${others.length} addresses`)
+
+export function aboutLeft(amounts: string[], others: Address[]): string {
+  const what = amounts.length > 3 ? [...amounts.slice(0, 3), `${amounts.length - 3} more`] : amounts
+  const where = others.length ? ` to ${people(others)}` : ''
+  return `${listed(what)} left this wallet${where}. If that wasn’t you, take back your permissions and move the rest to a new wallet now.`
+}
+export const aboutPaid = (amounts: string[], others: Address[]): string =>
+  `You got paid. ${listed(amounts)} came in from ${people(others)}.`
+
+export function aboutTraps(traps: Trap[]): string[] {
+  const paid = traps.filter((trap) => trap.isPaid),
+    [first, ...rest] = traps.filter((trap) => !trap.isPaid)
+  return [
+    ...paid.map(
+      ({ fake, real }) =>
+        `You just paid ${short(fake)}. It isn’t ${short(real)}, it only looks like it. Compare the whole address before you send anything else.`,
+    ),
+    ...(first
+      ? [
+          `Somebody made an address that looks like ${short(first.real)} and put it in your history: ${short(first.fake)}${rest.length ? `, and ${rest.length} more like it` : ''}. Don’t copy addresses from your history.`,
+        ]
+      : []),
+  ]
 }
 
 export const SAY = {

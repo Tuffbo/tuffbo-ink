@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { act, screen } from '@testing-library/react'
+import { act, fireEvent, screen } from '@testing-library/react'
 import { getAddress } from 'viem'
 import type { GuardState, Problem } from '../../src/guard/guard.ts'
 import { guardMessage } from '../../src/guard/message.ts'
@@ -20,6 +20,7 @@ const state = (more: Partial<GuardState> = {}): GuardState => ({
   notes: [],
   pushes: false,
   hasApiKey: false,
+  quiet: [],
   ...more,
 })
 type Asked = { do: string; [more: string]: unknown }
@@ -96,7 +97,7 @@ test('a bad token is on top, and a warning about a permission leads to Let Go', 
   })
   visible('1 token looks bad')
   visible(/^\. Looks bad$/)
-  await click('Take it back')
+  await click('Look at permissions')
   expect(location.pathname).toBe(path)
 })
 test('a first look that is not done is not called quiet', async () => {
@@ -131,6 +132,14 @@ test('a test notification says what to do when nothing pops up', async () => {
   expect(showNotification).toHaveBeenCalledOnce()
   visible(/your device is hiding notifications/)
   Reflect.deleteProperty(navigator, 'serviceWorker')
+})
+test('news about money can be turned off', async () => {
+  await signedIn({ quiet: ['in'] })
+  const out = screen.getByLabelText(/money leaves/) as HTMLInputElement
+  expect(out.checked).toBe(true)
+  expect((screen.getByLabelText(/I get paid/) as HTMLInputElement).checked).toBe(false)
+  await act(async () => fireEvent.click(out))
+  expect(asked.at(-1)).toEqual({ do: 'quiet', topic: 'out', on: true, key: 'secret' })
 })
 test('the key for programs is shown once, together with how to use it', async () => {
   answers['api-key'] = { apiKey: 'api-secret' }

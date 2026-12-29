@@ -22,20 +22,22 @@ const amountOf = ({ token, amount, unlimited }: Approval) => {
   if (unlimited) return 'any amount of'
   return known ? `up to ${formatUnits(amount, known.decimals)}` : 'a limited amount of'
 }
-/** A warning of Night Watch links to one permission: /let-go/wallet/token/contract. */
+/** A warning of Night Watch links to a wallet, or to one permission: /let-go/wallet/token/contract. */
 const readLink = (rest: string[]) => {
-  if (rest.length !== 3 || !rest.every((part) => isAddress(part, { strict: false }))) return undefined
-  const [owner, token, spender] = rest.map((part) => getAddress(part)) as [Address, Address, Address]
-  return { owner, token, spender }
+  if (![1, 3].includes(rest.length) || !rest.every((part) => isAddress(part, { strict: false })))
+    return undefined
+  const [owner, token, spender] = rest.map((part) => getAddress(part)) as [Address, Address?, Address?]
+  return { owner, right: token && spender && { token, spender } }
 }
 
 export function LetGo({ rest, onMood }: ArmProps) {
   const [linked] = useState(() => readLink(rest)),
-    tokens = linked ? [...new Set([...TOKEN_ADDRESSES, linked.token])] : TOKEN_ADDRESSES,
-    isListed = !linked || SPENDERS.some((s) => isAddressEqual(s.address, linked.spender)),
+    right = linked?.right,
+    tokens = right ? [...new Set([...TOKEN_ADDRESSES, right.token])] : TOKEN_ADDRESSES,
+    isListed = !right || SPENDERS.some((s) => isAddressEqual(s.address, right.spender)),
     spenders: Spender[] = isListed
       ? SPENDERS
-      : [...SPENDERS, { address: linked.spender, name: linked.spender, status: 'active' }]
+      : [...SPENDERS, { address: right.spender, name: right.spender, status: 'active' }]
   const { busy, result, run } = useLatest<Result>(),
     [told, setTold] = useState<Record<string, Told>>({})
   const look = (text: string) =>
