@@ -22,7 +22,7 @@ const found = {
 }
 let view: SirenView, state: object, asked: Record<string, unknown>[], time: number
 beforeEach(() => {
-  view = { at: NOW, read: 612_345, cases: [found] }
+  view = { at: NOW, since: NOW - 9 * DAY, read: 612_345, cases: [found] }
   state = { paused: false, sirens: false, pushes: true }
   asked = []
   // The page keeps an answer for some seconds, so every test starts later than the last one.
@@ -40,6 +40,17 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
+})
+
+test.each([
+  [20_000, 'minute'],
+  [7 * 60_000, '7 minutes'],
+  [80 * 60_000, 'hour'],
+  [5.5 * 3_600_000, '5 hours'],
+])('claims only the time that it has listened (%i ms)', async (heard, words) => {
+  view = { ...view, since: NOW - heard }
+  await visit('/siren')
+  visible(`All quiet. We’ve seen no theft in the last ${words}.`)
 })
 
 test('shows an old theft with its proof, and says that it is quiet now', async () => {

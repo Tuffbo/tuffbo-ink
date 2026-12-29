@@ -161,6 +161,35 @@ test('goes on after a restart where it stopped, and does not ring again', async 
   expect(again.siren.find(TOKEN)).toMatchObject({ victims: 1, thefts: 2 })
 })
 
+test('says since when it has listened, and starts over after a gap', async () => {
+  const first = open()
+  await first.next()
+  const start = first.box.time
+  await first.next()
+  first.siren.close()
+  expect(first.siren.view()).toMatchObject({ since: start, at: start + 5_000 })
+  const again = open(first.folder)
+  Object.assign(again.box, { head: 1_020n, time: start + 20_000 })
+  await again.next()
+  expect(again.siren.view().since).toBe(start)
+  Object.assign(again.box, { head: 90_000_000n, time: start + 9_000_000_000 })
+  await again.next()
+  const { since, at } = again.siren.view()
+  expect(since).toBeGreaterThan(start)
+  expect(at - since).toBe(Number(again.read.at(-1)![1] - again.read[1]![0]) * 1_000)
+})
+
+test('a file without a start does not claim more than it knows', async () => {
+  const { folder, siren, next } = open()
+  await next()
+  siren.close()
+  const file = join(folder, 'siren.json'),
+    { since: _, ...old } = JSON.parse(readFileSync(file, 'utf8')) as { since: number }
+  writeFileSync(file, JSON.stringify(old))
+  const again = open(folder)
+  expect(again.siren.view().since).toBe(again.box.time)
+})
+
 test('after a handover nothing is written', async () => {
   const { siren, folder, rung, next } = open()
   await next()

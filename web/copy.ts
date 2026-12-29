@@ -992,9 +992,9 @@ export const SIREN = {
   asking: 'Listening…',
   noAnswer: 'We can’t reach the siren right now. We’ll keep trying while this page is open.',
   starting: 'The siren is starting up. This takes a moment.',
-  quiet: 'All quiet. We’ve seen no theft in the last 24 hours.',
+  quiet: (time: string) => `All quiet. We’ve seen no theft in the last ${time}.`,
   ringing: 'A token robbed somebody in the last 24 hours. Look below before you buy anything.',
-  read: (n: string) => `We read ${n} coin movements on Ink in the last 24 hours.`,
+  read: (n: string, time: string) => `We read ${n} coin movements on Ink in the last ${time}.`,
   cases: 'Tokens that robbed people',
   facts: (victims: number, days: number) =>
     `Coins were taken out of ${victims} ${victims === 1 ? 'wallet' : 'wallets'} without permission${days > 0 ? `, over ${days} ${days === 1 ? 'day' : 'days'}` : ''}.`,

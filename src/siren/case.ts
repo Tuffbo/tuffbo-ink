@@ -15,7 +15,8 @@ export type Case = {
 }
 export type SirenView = {
   at: number
-  /** Coin movements that we read in the last 24 hours. */ read: number
+  /** From when on we have read every block. */ since: number
+  /** Coin movements that we read in the last 24 hours, or since then. */ read: number
   /** The newest first. */ cases: Case[]
 }
 

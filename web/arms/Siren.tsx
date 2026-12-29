@@ -5,7 +5,7 @@ import { SIREN } from '../copy.ts'
 import { Dots } from '../Dots.tsx'
 import { goTo } from '../navigate.ts'
 import { toolPath } from '../route.ts'
-import { readSiren } from '../siren.ts'
+import { heardFor, readSiren } from '../siren.ts'
 import { ask, savedKey } from '../watch.ts'
 import { Verdict, type ArmProps } from './parts.tsx'
 import { Untrusted } from './Untrusted.tsx'
@@ -46,9 +46,11 @@ export function Siren({ onMood }: ArmProps) {
             ? SIREN.ringing
             : view.at === 0
               ? SIREN.starting
-              : SIREN.quiet}
+              : SIREN.quiet(heardFor(view))}
       </Verdict>
-      {view && view.read > 0 && <p className="heard">{SIREN.read(view.read.toLocaleString('en-US'))}</p>}
+      {view && view.read > 0 && (
+        <p className="heard">{SIREN.read(view.read.toLocaleString('en-US'), heardFor(view))}</p>
+      )}
       {view && view.cases.length > 0 && (
         <section>
           <h3>{SIREN.cases}</h3>

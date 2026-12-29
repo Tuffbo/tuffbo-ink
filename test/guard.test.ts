@@ -388,7 +388,7 @@ describe('through the server', () => {
       guard,
       shortlist: { view: (isHolder) => ({ isHolder }) as never },
       siren: {
-        view: () => ({ at: 1, read: 2, cases: [] }),
+        view: () => ({ at: 1, since: 1, read: 2, cases: [] }),
         find: (token) => (token === ROBBER ? ({ token, victims: 3 } as never) : undefined),
       },
       perMinute: 150,

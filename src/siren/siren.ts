@@ -16,7 +16,7 @@ const MOST_CASES = 200
 const MOST_VICTIMS = 5_000
 
 type Kept = Case & { robbed: Address[] }
-type Saved = { seenTo: string; hours: [hour: number, moves: number][]; cases: Kept[] }
+type Saved = { seenTo: string; since?: number; hours: [hour: number, moves: number][]; cases: Kept[] }
 type Options = {
   folder: string
   /** Cases from before the siren was built. */ past?: Case[]
@@ -39,12 +39,15 @@ export function openSiren({ folder, past = [], head, read, prove, nameOf, onCase
     hours = new Map<number, number>()
   let seenTo: bigint | undefined,
     at = 0,
+    since = 0,
     savedAt = 0,
     isClosed = false
   try {
     const saved = JSON.parse(readFileSync(file, 'utf8')) as Saved
     seenTo = BigInt(saved.seenTo)
     for (const [hour, moves] of saved.hours) hours.set(hour, moves)
+    // Files from before December 30, 2026 have no `since`. The end of their first hour never claims too much.
+    since = saved.since ?? Math.min(now(), (Math.min(...hours.keys()) + 1) * HOUR)
     for (const found of saved.cases) cases.set(found.token, found)
   } catch (error) {
     // The cases can't all be found again, so a damaged file must not be overwritten.
@@ -53,7 +56,7 @@ export function openSiren({ folder, past = [], head, read, prove, nameOf, onCase
   const save = () => {
     if (seenTo === undefined) return
     const newest = [...cases.values()].sort((a, b) => b.firstAt - a.firstAt).slice(0, MOST_CASES)
-    const saved: Saved = { seenTo: String(seenTo), hours: [...hours], cases: newest }
+    const saved: Saved = { seenTo: String(seenTo), since, hours: [...hours], cases: newest }
     writeFileSync(`${file}.new`, JSON.stringify(saved), { mode: 0o600 })
     renameSync(`${file}.new`, file)
     savedAt = now()
@@ -109,7 +112,9 @@ export function openSiren({ folder, past = [], head, read, prove, nameOf, onCase
       time = now()
     const oldest = newest > LONGEST_LOOK_BACK ? newest - LONGEST_LOOK_BACK : 0n
     let from = seenTo === undefined ? newest : seenTo + 1n
-    if (from < oldest) from = oldest
+    const isMissingBlocks = from < oldest
+    if (isMissingBlocks) from = oldest
+    if (seenTo === undefined || isMissingBlocks) since = time - Number(newest - from) * 1_000
     for (; from <= newest && !isClosed; from += BLOCKS_AT_ONCE) {
       const to = from + BLOCKS_AT_ONCE - 1n < newest ? from + BLOCKS_AT_ONCE - 1n : newest
       const { moves, suspects } = await read(from, to)
@@ -128,6 +133,7 @@ export function openSiren({ folder, past = [], head, read, prove, nameOf, onCase
     round,
     view: (): SirenView => ({
       at,
+      since,
       read: [...hours.values()].reduce((sum, moves) => sum + moves, 0),
       cases: [...cases.values()].map(shown).sort((a, b) => b.firstAt - a.firstAt),
     }),
