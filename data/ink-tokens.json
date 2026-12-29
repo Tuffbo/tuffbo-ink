@@ -1,0 +1,497 @@
+{
+ "builtAt": "2026-12-28T12:00:20.512Z",
+ "tokens": [
+  {
+   "address": "0x4200000000000000000000000000000000000006",
+   "symbol": "WETH",
+   "name": "Wrapped Ether",
+   "decimals": 18
+  },
+  {
+   "address": "0x0200C29006150606B650577BBE7B6248F58470c1",
+   "symbol": "USD₮0",
+   "name": "USD₮0",
+   "decimals": 6
+  },
+  {
+   "address": "0x2D270e6886d130D724215A266106e6832161EAEd",
+   "symbol": "USDC",
+   "name": "USDC",
+   "decimals": 6
+  },
+  {
+   "address": "0x20024625d5D38214918cfDc3253F503FD4bd7746",
+   "symbol": "MIM",
+   "name": "Magic Ink Money",
+   "decimals": 18
+  },
+  {
+   "address": "0xcf010BA185Fd6ee6027b141e2C32614D673f8258",
+   "symbol": "HKT",
+   "name": "HOOKIT",
+   "decimals": 18
+  },
+  {
+   "address": "0xf6f87Ddc2aC07835652a0899E55A589d09adb250",
+   "symbol": "LOCKINK",
+   "name": "Lock Ink",
+   "decimals": 18
+  },
+  {
+   "address": "0x90657a620522c14Dd5303545157008B36890f8B2",
+   "symbol": "INKIDENTS",
+   "name": "Inkidents",
+   "decimals": 18
+  },
+  {
+   "address": "0x7Ae988F12aB5E0b371Da2d69091762283e26102d",
+   "symbol": "TKH",
+   "name": "TIKOOH",
+   "decimals": 18
+  },
+  {
+   "address": "0x73E0C0d45E048D25Fc26Fa3159b0aA04BfA4Db98",
+   "symbol": "kBTC",
+   "name": "Kraken Wrapped Bitcoin",
+   "decimals": 8
+  },
+  {
+   "address": "0x305D776Ee40209482DbA2c1E27896fb1dFB99D01",
+   "symbol": "SIPHON",
+   "name": "Siphons",
+   "decimals": 18
+  },
+  {
+   "address": "0x4f815D6Dd3F723c5365ffAe2A7E122F0757B1a8f",
+   "symbol": "CALAMARI",
+   "name": "Calamari",
+   "decimals": 18
+  },
+  {
+   "address": "0x06455cC1Eed863f23f49D43916c2a5aaf0175a8c",
+   "symbol": "INKY",
+   "name": "Inky",
+   "decimals": 18
+  },
+  {
+   "address": "0x1a21B3f9c9cFC92732C6c3FE09EB584E2B6DeB12",
+   "symbol": "DAWN",
+   "name": "Dawnglass",
+   "decimals": 18
+  },
+  {
+   "address": "0x5541B3dC5FadeE471c9726b967b2E2E0Bf8f9888",
+   "symbol": "SUMI",
+   "name": "Sumi",
+   "decimals": 18
+  },
+  {
+   "address": "0xe343167631d89B6Ffc58B88d6b7fB0228795491D",
+   "symbol": "USDG",
+   "name": "Global Dollar",
+   "decimals": 6
+  },
+  {
+   "address": "0xC7d264d906B488ef6660005af5450c979F58006c",
+   "symbol": "WIRED",
+   "name": "WIRED",
+   "decimals": 18
+  },
+  {
+   "address": "0xfe858a0Dd13DB45Cc11E89902B44e139865e2012",
+   "symbol": "QUOTRON",
+   "name": "QUOTRONS",
+   "decimals": 18
+  },
+  {
+   "address": "0x9B25Ba0D6F1BF59e4B42c8a3253a074501CD1d88",
+   "symbol": "UNSEE",
+   "name": "Unseeno",
+   "decimals": 18
+  },
+  {
+   "address": "0x50335bE6872B49dBeB9440f6B360A80d88c1957D",
+   "symbol": "MNTA",
+   "name": "MANTA Exchange",
+   "decimals": 18
+  },
+  {
+   "address": "0x4C1AE29c159838fC1b224636E28E086EB69101f7",
+   "symbol": "wQQQx",
+   "name": "Wrapped Nasdaq xStock",
+   "decimals": 18
+  },
+  {
+   "address": "0x5e83005AF5D13D1b90A427C9A33EB0451F7cDcb6",
+   "symbol": "DEEPEN",
+   "name": "Deepen",
+   "decimals": 18
+  },
+  {
+   "address": "0x56617AA10b936388Bb569C88Ef09CEaac54480f3",
+   "symbol": "SUMI",
+   "name": "Sumi",
+   "decimals": 18
+  },
+  {
+   "address": "0xf5a34B640d5Ec57B96bf947Fd638899A1256e798",
+   "symbol": "PAWN",
+   "name": "Inkpawn",
+   "decimals": 18
+  },
+  {
+   "address": "0x7747667409567632A95a3b09f860966d0ed6b92e",
+   "symbol": "PRIM",
+   "name": "Primordia",
+   "decimals": 18
+  },
+  {
+   "address": "0xA265FF1f48676EFD98540cE04a3Df29D9B022370",
+   "symbol": "KINK",
+   "name": "KINK",
+   "decimals": 18
+  },
+  {
+   "address": "0x33Fff28D963ecD1aF7BFcfFD271B688a137D46B8",
+   "symbol": "SENTRY",
+   "name": "Sentry",
+   "decimals": 18
+  },
+  {
+   "address": "0xE7E553Cd128F0011777323A0b44a7b96EA1CB540",
+   "symbol": "wSPYx",
+   "name": "Wrapped SP500 xStock",
+   "decimals": 18
+  },
+  {
+   "address": "0xF257A83124d3c874900b1d55F5a0A06b65986b68",
+   "symbol": "EQUI",
+   "name": "Equinur",
+   "decimals": 18
+  },
+  {
+   "address": "0xAd09Cd20e513E4d8cB78036F77Ab9AfdE8555929",
+   "symbol": "kHYPE",
+   "name": "Kraken Wrapped HYPE",
+   "decimals": 18
+  },
+  {
+   "address": "0xD0e4B57ac60E211fcd0ED2d8a41a1fe9ef8D8078",
+   "symbol": "LOOP",
+   "name": "LEADLOOP",
+   "decimals": 18
+  },
+  {
+   "address": "0x62c99FAc20B33b5423fdf9226179e973A8353e36",
+   "symbol": "BERT",
+   "name": "BERT",
+   "decimals": 18
+  },
+  {
+   "address": "0xe7d95AF2A587407fCEfc732c8755c3A693bf37E6",
+   "symbol": "MRDN",
+   "name": "Meridian",
+   "decimals": 18
+  },
+  {
+   "address": "0xA91f07645310e42c3dD6DCEF4B434A2FE6DB1418",
+   "symbol": "FILLS",
+   "name": "Fills Market",
+   "decimals": 18
+  },
+  {
+   "address": "0x03473b7A3c103136B90be6fEF44879BcA80A7aC4",
+   "symbol": "CETUS",
+   "name": "Cetus",
+   "decimals": 18
+  },
+  {
+   "address": "0xeBAdB0eC09651afc67dB9038393fC7d3FCbA9668",
+   "symbol": "KRAKT",
+   "name": "Krakt",
+   "decimals": 18
+  },
+  {
+   "address": "0xbff795017Ea6F7FBB2Cc30cba4A22D123901EF79",
+   "symbol": "BLOOP",
+   "name": "BLOOP",
+   "decimals": 18
+  },
+  {
+   "address": "0x05cF7fD68D07bFE5157b19d899e2efdF3ab11C63",
+   "symbol": "BLOT",
+   "name": "BLOT",
+   "decimals": 18
+  },
+  {
+   "address": "0x0606FC632ee812bA970af72F8489baAa443C4B98",
+   "symbol": "ANITA",
+   "name": "ANITA INK",
+   "decimals": 18
+  },
+  {
+   "address": "0xD95B9A5Fa7C2708fD4FE0E07E59bDE1Ef35b194a",
+   "symbol": "BEAST",
+   "name": "Kraken Mascot",
+   "decimals": 18
+  },
+  {
+   "address": "0x1D6A5f9e7F00f89B764262A776FCF27159A6a0CC",
+   "symbol": "GM",
+   "name": "GM",
+   "decimals": 18
+  },
+  {
+   "address": "0x8C06539746130887C91129A402782A540ec23Af8",
+   "symbol": "QILI",
+   "name": "Qilimanjaro Quantum Tech",
+   "decimals": 18
+  },
+  {
+   "address": "0x3e271Ca562E9379d4dA3F9cB6C27839BE2115888",
+   "symbol": "CAT",
+   "name": "Sleepy Cat",
+   "decimals": 18
+  },
+  {
+   "address": "0xDeEfB1c6c2C9CA0f67Df0369663f01F1Cdf240E7",
+   "symbol": "PLUMBER",
+   "name": "Plumber",
+   "decimals": 18
+  },
+  {
+   "address": "0xc5366Ff5961f147c019b7Dbea2906086a4D654f5",
+   "symbol": "MCQ",
+   "name": "MCQUONALDS",
+   "decimals": 18
+  },
+  {
+   "address": "0xcAe368a7b35D9430f9c04a790DFD304c7AC164cd",
+   "symbol": "XPERPS",
+   "name": "X Layer Perps",
+   "decimals": 18
+  },
+  {
+   "address": "0xbCb5Bf087890246dDa94F375959EAEE4aEC4C909",
+   "symbol": "WAR",
+   "name": "When Agents Rule",
+   "decimals": 18
+  },
+  {
+   "address": "0xAEB55D23c2cfaAcB8FD7BA613FC689Fa443B79ca",
+   "symbol": "XPERPS",
+   "name": "X Layer Perps",
+   "decimals": 18
+  },
+  {
+   "address": "0xD5350d8882B92bd176ec5F61C218E1Cf3Caa1D82",
+   "symbol": "DIVERGE",
+   "name": "DIVERGE",
+   "decimals": 18
+  },
+  {
+   "address": "0xe4CB3a0B99c74B83A72C4dF64a3833dD4cf0a062",
+   "symbol": "ARTCOIN",
+   "name": "artcoin",
+   "decimals": 18
+  },
+  {
+   "address": "0x2099269dD41Fd09E05E281Cf7ad1D489F55f05c1",
+   "symbol": "CLAVICULAR",
+   "name": "ClavicularCoin",
+   "decimals": 18
+  },
+  {
+   "address": "0x7bd11237f5C51Cc24632A8BA1404d642cd014156",
+   "symbol": "SOL",
+   "name": "Speed Of Light",
+   "decimals": 18
+  },
+  {
+   "address": "0x252875Bc7bbc3138cb055A7dcd448cbDa2cA740c",
+   "symbol": "ABTC",
+   "name": "Anime Bitcoin",
+   "decimals": 18
+  },
+  {
+   "address": "0x83Af4B6a44315F23865B0D4aeEfeF1f867F4d610",
+   "symbol": "Mathematic",
+   "name": "Mathematician.ai",
+   "decimals": 18
+  },
+  {
+   "address": "0x4fEDE772714aabE4B50b34e6dc8feF94f13055c4",
+   "symbol": "SHADDAI",
+   "name": "ShaddaiAI",
+   "decimals": 18
+  },
+  {
+   "address": "0x0520B55728bEdCC9fB1fE86e77320Fc4AFED9e8E",
+   "symbol": "同行者",
+   "name": "穿越周期 同行者说",
+   "decimals": 18
+  },
+  {
+   "address": "0x6d5f4276CC93dBb0eB03e48F374E830301432E0c",
+   "symbol": "XINU",
+   "name": "X INU",
+   "decimals": 18
+  },
+  {
+   "address": "0xAe9185406C6df265d32C1Be89c813F726479cd59",
+   "symbol": "Rosie",
+   "name": "Rosiecoin",
+   "decimals": 18
+  },
+  {
+   "address": "0x4DBc291e189dF8A0af9346a66bFFA1Aa64344e2D",
+   "symbol": "FLOW",
+   "name": "African Flow",
+   "decimals": 18
+  },
+  {
+   "address": "0x5fb0F193A6C0AD765E93343aD56811E48CB4a21f",
+   "symbol": "FL",
+   "name": "First Light",
+   "decimals": 18
+  },
+  {
+   "address": "0xCC13FE2EaA928b88e5d8E3F4B831B19B40e6212b",
+   "symbol": "SONA",
+   "name": "Ice Cream Girl",
+   "decimals": 18
+  },
+  {
+   "address": "0x41dD7394c1cf489cEB7B75Cc7bFC76e18313C323",
+   "symbol": "ZSUM",
+   "name": "Zsum",
+   "decimals": 18
+  },
+  {
+   "address": "0x2E5eB4b5A656a99De91cFD0Fe17AEffAB90fDc32",
+   "symbol": "GRIP",
+   "name": "GRIP",
+   "decimals": 18
+  },
+  {
+   "address": "0x9F22352C958c160a9D597a8F8e4c7037574dBfB7",
+   "symbol": "TPC",
+   "name": "TPC",
+   "decimals": 18
+  },
+  {
+   "address": "0x9767A65fE0c8644B547282f16B02D710B9A820fE",
+   "symbol": "Cli-fi",
+   "name": "Climate Fiction",
+   "decimals": 18
+  },
+  {
+   "address": "0x92Ff669A6925232fF712508FdB457183248e4acD",
+   "symbol": "PML",
+   "name": "percolator-meta-lean",
+   "decimals": 18
+  },
+  {
+   "address": "0xD45B72073464BA02BfEfB27C2680e144BAEF6D53",
+   "symbol": "DOVUKA",
+   "name": "Dovuka",
+   "decimals": 18
+  },
+  {
+   "address": "0x4D397fDEeAf3b8f12644e82E73b258e064794fd5",
+   "symbol": "LOOKSMAX",
+   "name": "looksmax.org",
+   "decimals": 18
+  },
+  {
+   "address": "0x4836Aa7e4F3c41aaD677Bf01FD308d8EE236bfd0",
+   "symbol": "MarketCat",
+   "name": "Market Cat",
+   "decimals": 18
+  },
+  {
+   "address": "0x2625C1AAdF3Bc03eAE1dC411cCeFf7bC8A03bAe8",
+   "symbol": "eCASH2",
+   "name": "eCash 2.0",
+   "decimals": 18
+  },
+  {
+   "address": "0x6Bcbd23bb517911d1c1b7e89400Eb5CC00DD4C5A",
+   "symbol": "GIGA",
+   "name": "GIGA",
+   "decimals": 18
+  },
+  {
+   "address": "0x12271cD53fCaFD864cf3416909996E62EF3BBE97",
+   "symbol": "SHADDAI",
+   "name": "ShaddaiAI",
+   "decimals": 18
+  },
+  {
+   "address": "0x883b04be473564a07f91576B8295016B1B97664e",
+   "symbol": "CLARK",
+   "name": "Clark",
+   "decimals": 18
+  },
+  {
+   "address": "0x24F677fB81058CcC7b2537025bE6828B7545982d",
+   "symbol": "BITGET",
+   "name": "BITGET FUCK",
+   "decimals": 18
+  },
+  {
+   "address": "0xF0Bb4C194D32292050e54C1a769d07fA28930e67",
+   "symbol": "ECHO",
+   "name": "Echo",
+   "decimals": 18
+  },
+  {
+   "address": "0x87BD4E0362FDf8634D59fce8dA5FbF666D44FBd1",
+   "symbol": "ROLLBACK",
+   "name": "Rollback",
+   "decimals": 18
+  },
+  {
+   "address": "0x38b92872DEF5fbe81bfC7ed1D290342Caf374EE9",
+   "symbol": "ETH钱庄",
+   "name": "ETH钱庄",
+   "decimals": 18
+  },
+  {
+   "address": "0xF80ef863Dfc57CDBcE01A13Ae98260c7a0E84ed2",
+   "symbol": "NUKE",
+   "name": "Nuke Cuba From Orbit",
+   "decimals": 18
+  },
+  {
+   "address": "0x8256C52C4C06525eE193E87527B18201B1068b58",
+   "symbol": "21",
+   "name": "21coin",
+   "decimals": 18
+  },
+  {
+   "address": "0xe9b6061d8D948d92Fa3A7d3aB4ea0941e27fEF76",
+   "symbol": "IMM",
+   "name": "Inu Market Making",
+   "decimals": 18
+  },
+  {
+   "address": "0x9EB122ca9aE344053809f5396B583454eb362778",
+   "symbol": "SPYAMODEI",
+   "name": "SPY AMODEI",
+   "decimals": 18
+  },
+  {
+   "address": "0x494e2cb446bF0Bb05C1B4C444cB59364aF331eb6",
+   "symbol": "nobody",
+   "name": "nobody",
+   "decimals": 18
+  },
+  {
+   "address": "0x642410Da1b521525C72580E3E12D060666F4Cbc7",
+   "symbol": "ROGALIK",
+   "name": "Rogalik",
+   "decimals": 18
+  }
+ ]
+}

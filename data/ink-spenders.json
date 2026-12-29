@@ -1,0 +1,14 @@
+[
+ {"address":"0x000000000022D473030F116dDEE9F6B43aC78BA3","name":"Permit2","status":"active","source":"https://github.com/Uniswap/contracts/blob/main/deployments/57073.md"},
+ {"address":"0x112908daC86e20e7241B0927479Ea3Bf935d1fa0","name":"Uniswap Universal Router","status":"active","source":"https://github.com/Uniswap/contracts/blob/main/deployments/57073.md"},
+ {"address":"0x661E93cca42AfacB172121EF892830cA3b70F08d","name":"Uniswap Universal Router 2.1.2","status":"active","source":"https://github.com/Uniswap/contracts/blob/main/deployments/57073.md"},
+ {"address":"0x315e413A11AB0df498eF83873012430ca36638Ae","name":"Uniswap Universal Router 2.2","status":"active","source":"https://github.com/Uniswap/contracts/blob/main/deployments/57073.md"},
+ {"address":"0x177778F19E89dD1012BdBe603F144088A95C4B53","name":"Uniswap Swap Router","status":"active","source":"https://github.com/Uniswap/contracts/blob/main/deployments/57073.md"},
+ {"address":"0x1b35d13a2E2528f192637F14B05f0Dc0e7dEB566","name":"Uniswap v4 Positions","status":"active","source":"https://github.com/Uniswap/contracts/blob/main/deployments/57073.md"},
+ {"address":"0x1231DEB6f5749EF6cE6943a275A1D3E7486F4EaE","name":"LI.FI","status":"active","source":"https://github.com/lifinance/contracts/blob/main/deployments/ink.json"},
+ {"address":"0x0000000000000068F116a894984e2DB1123eB395","name":"Seaport 1.6","status":"active","source":"https://github.com/ProjectOpenSea/seaport"},
+ {"address":"0xF5042e6ffaC5a625D4E7848e0b01373D8eB9e222","name":"Relay","status":"active","source":"https://docs.relay.link"},
+ {"address":"0x0000000000001fF3684f28c67538d4D072C22734","name":"0x Allowance Holder","status":"active","source":"https://github.com/0xProject/0x-settler"},
+ {"address":"0x2816cf15F6d2A220E789aA011D5EE4eB6c47FEbA","name":"Tydro Pool","status":"active","source":"https://github.com/bgd-labs/aave-address-book/blob/main/src/AaveV3InkWhitelabel.sol"},
+ {"address":"0xDe090EfCD6ef4b86792e2D84E55a5fa8d49D25D2","name":"Tydro ETH Gateway","status":"active","source":"https://github.com/bgd-labs/aave-address-book/blob/main/src/AaveV3InkWhitelabel.sol"}
+]

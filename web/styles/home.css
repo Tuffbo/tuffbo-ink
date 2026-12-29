@@ -1,0 +1,1251 @@
+/* Header with menus */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgb(11 6 20 / 0.92);
+  backdrop-filter: blur(14px);
+}
+.bar nav {
+  display: flex;
+  gap: 0.25rem;
+  margin-inline: auto;
+}
+.bar .go {
+  min-height: 2.75rem;
+  padding: 0.3rem 1.1rem;
+}
+.menu {
+  position: relative;
+}
+.menu > button,
+.unfold {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.95rem;
+  border: 0;
+  border-radius: 0.7rem;
+  background: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+.menu > button:hover,
+.menu > button[aria-expanded='true'] {
+  background: var(--shade);
+}
+.menu svg {
+  transition: transform 0.2s var(--out);
+}
+.menu > button[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.menu ul {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  left: 50%;
+  width: 25rem;
+  margin-left: -12.5rem;
+  padding: 0.6rem;
+  border: 1px solid rgb(157 78 255 / 0.45);
+  border-radius: 1.2rem;
+  background: var(--shade);
+  box-shadow: 0 2rem 4rem -1rem rgb(40 8 90 / 0.9);
+  animation: unfold 0.18s var(--out);
+}
+.menu:last-child ul {
+  left: auto;
+  right: 0;
+  margin: 0;
+}
+.menu li a {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.6rem;
+  border-radius: 0.8rem;
+  color: var(--dusk);
+  text-decoration: none;
+  line-height: 1.35;
+}
+.menu li a:hover,
+.menu li a:focus-visible {
+  background: rgb(157 78 255 / 0.22);
+  color: var(--lilac);
+}
+.menu li img {
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 0.7rem;
+}
+.menu li strong {
+  display: block;
+  color: var(--lilac);
+  font-size: 1.1rem;
+}
+.unfold {
+  display: none;
+  margin-left: auto;
+  background: var(--shade);
+}
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-0.4rem);
+  }
+}
+
+/* First screen: the painting and the robot share one box, so that it always stands on its stage. */
+/* The scene follows the height and the width of the screen: the robot always fits between the header and its stage. From the bottom of the scene to its antennas it takes .4525 of the width of the scene. */
+.hero {
+  position: relative;
+  overflow: hidden;
+  margin-top: -4.8rem;
+  --tall: clamp(34rem, min(100svh, 57vw), 62rem);
+  min-height: var(--tall);
+  display: flex;
+  align-items: center;
+}
+.scene {
+  position: absolute;
+  bottom: 0;
+  right: max(-5vw, (100vw - 124rem) / 2);
+  width: min(105vw, (var(--tall) - 6.25rem) / 0.4525);
+  aspect-ratio: 16 / 9;
+}
+.scene > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mask-image: linear-gradient(90deg, transparent, #000 24%, #000 93%, transparent 99.5%);
+}
+.scene::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 22%;
+  background: linear-gradient(transparent, var(--night));
+}
+.scene .mascot {
+  position: absolute;
+  left: 70.7%;
+  bottom: 20%;
+  width: 34%;
+  translate: -50%;
+  z-index: 1;
+}
+.pitch {
+  position: relative;
+  z-index: 2;
+  padding-block: 6.25rem 1.5rem;
+}
+.pitch h1 {
+  max-width: 10em;
+  font-size: clamp(2rem, min(3.7vw, 8svh), 3.9rem);
+  line-height: 1.1;
+}
+.lead {
+  margin-top: 1.1rem;
+  max-width: 34ch;
+  font-size: clamp(1.15rem, 1.6vw, 1.4rem);
+  line-height: 1.45;
+  color: var(--dusk);
+  text-wrap: pretty;
+}
+.pitch .lead {
+  max-width: min(34ch, 42vw);
+  color: var(--lilac);
+}
+.pitch .paste {
+  max-width: min(36rem, 44vw);
+}
+.pitch .field {
+  background: rgb(30 20 48 / 0.92);
+  box-shadow: 0 1.5rem 3.5rem -1rem rgb(157 78 255 / 0.75);
+}
+.pitch h1,
+.pitch .lead,
+.pitch .paste {
+  animation: arrive-up 0.7s var(--out) both;
+}
+.pitch .lead {
+  animation-delay: 0.08s;
+}
+.pitch .paste {
+  animation-delay: 0.16s;
+}
+.scene .mascot {
+  animation: land 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) 0.1s both;
+}
+@keyframes arrive-up {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(-5rem) scale(1.05, 0.95);
+  }
+  70% {
+    transform: scale(1.04, 0.95);
+  }
+}
+
+.situations,
+.all {
+  padding-top: clamp(4.5rem, 9vw, 8rem);
+}
+.situations h2,
+.trap h2,
+.crowd h2,
+.all h2 {
+  font-size: clamp(1.9rem, 3.7vw, 3.4rem);
+  line-height: 1;
+}
+.under-title {
+  margin-top: 0.9rem;
+  font-size: 1.2rem;
+  color: var(--dusk);
+}
+
+/* The four facts below the first screen */
+.badges {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem 1.5rem;
+  padding-block: 1.6rem;
+  border-block: 1px solid var(--line);
+  font: 680 clamp(1.15rem, 1.7vw, 1.5rem)/1.2 var(--name);
+  color: var(--lilac);
+}
+
+/* What it is, and the three steps. The robot does each step itself. */
+.what {
+  padding-top: clamp(4.5rem, 9vw, 8rem);
+}
+.what > div {
+  display: grid;
+  gap: 1.25rem 4rem;
+  align-items: end;
+}
+.what h2 {
+  font-size: clamp(1.9rem, 3.7vw, 3.4rem);
+  line-height: 1.05;
+}
+.what > div > p {
+  max-width: 46ch;
+  font-size: 1.2rem;
+  line-height: 1.5;
+  color: var(--dusk);
+}
+.what ol {
+  display: grid;
+  gap: 2rem;
+  margin: 3rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.what li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 1.25rem;
+  align-items: center;
+}
+.what li img {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  padding: 11%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #f6ddf0, var(--orchid) 68%);
+  box-shadow:
+    0 0 0 0.4rem var(--night),
+    0 0 0 0.55rem var(--lilac);
+}
+.what h3 {
+  font: 700 clamp(1.4rem, 2.2vw, 2rem)/1.1 var(--name);
+}
+.what h3::before {
+  content: counter(step) ' ';
+  color: var(--orchid);
+}
+.what li p {
+  margin-top: 0.4rem;
+  max-width: 34ch;
+  color: var(--dusk);
+  line-height: 1.45;
+}
+
+/* What is going on? The chosen sentence opens its answer: beside the list on a wide screen, below the sentence on a phone. */
+.situations ul {
+  position: relative;
+  margin-top: 2.25rem;
+}
+.say {
+  display: block;
+  width: 100%;
+  padding: 0.95rem 1.25rem;
+  border: 0;
+  border-radius: 1rem;
+  background: none;
+  font: 650 clamp(1.25rem, 1.8vw, 1.6rem)/1.2 var(--name);
+  text-align: left;
+  cursor: pointer;
+  color: var(--dusk);
+  transition:
+    color 0.15s,
+    background-color 0.15s;
+}
+.say:hover {
+  color: var(--lilac);
+  background: var(--shade);
+}
+.chosen .say {
+  color: var(--night);
+  background: var(--orchid);
+}
+.answer {
+  display: grid;
+  justify-items: start;
+  grid-template-rows: 1fr auto auto;
+  gap: 1.1rem;
+  padding: clamp(1.1rem, 2.4vw, 2.25rem);
+  border-radius: 1.6rem;
+  background: radial-gradient(90% 80% at 75% 0%, #b26bff, #6a24d6 45%, #35117f);
+  animation: unfold 0.3s var(--out);
+}
+.answer dl {
+  max-width: 48ch;
+  font-size: 1.2rem;
+  line-height: 1.4;
+}
+.answer dt {
+  font: 700 1.1rem/1.3 var(--name);
+  color: #f9c9ea;
+}
+.answer dd + dt {
+  margin-top: 0.8rem;
+}
+.example {
+  justify-self: stretch;
+  align-self: center;
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+}
+.example small {
+  font-size: 1rem;
+  color: var(--lilac);
+}
+.card {
+  position: relative;
+  width: min(100%, 33rem);
+  padding: clamp(1.3rem, 2.4vw, 2.2rem);
+  font-size: clamp(1.0625rem, 1.4vw, 1.3rem);
+  border: 1px solid rgb(239 230 250 / 0.22);
+  border-radius: 1.3rem;
+  background: rgb(16 8 32 / 0.9);
+  box-shadow: 0 2rem 3.5rem -1.2rem rgb(16 4 48 / 0.9);
+}
+.card > span {
+  color: var(--dusk);
+}
+.card > strong {
+  display: block;
+  margin: 0.1rem 0 0.8rem;
+  font: 700 clamp(1.5rem, 2.8vw, 2.6rem)/1.15 var(--name);
+}
+.card p {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--line);
+}
+.card p span {
+  color: var(--dusk);
+}
+.card p b {
+  text-align: right;
+  font-weight: 650;
+}
+.card .bad b {
+  color: var(--coral);
+}
+.card .unsure b {
+  color: var(--amber);
+}
+.card .gone {
+  text-decoration: line-through;
+  text-decoration-color: var(--orchid);
+  text-decoration-thickness: 2px;
+}
+.stamp {
+  position: absolute;
+  padding: 0.1em 0.45em 0.16em;
+  border: 0.16em solid;
+  border-radius: 0.3em;
+  font: 800 2rem/1 var(--name);
+  font-stretch: 112%;
+  rotate: -9deg;
+}
+.card .stamp {
+  right: 1.2rem;
+  top: 1.2rem;
+  color: var(--orchid);
+  animation: slam 0.45s cubic-bezier(0.3, 0, 0.3, 1) 0.35s both;
+}
+@keyframes slam {
+  from {
+    opacity: 0;
+    transform: scale(3.2);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.92);
+  }
+  80% {
+    transform: scale(1.05);
+  }
+}
+
+.now {
+  display: grid;
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  padding: 1.5rem;
+  border: 2px solid var(--coral);
+  border-radius: 1.6rem;
+}
+.now img {
+  width: 7rem;
+  height: 7rem;
+}
+.now p {
+  margin-top: 0.3rem;
+  max-width: 62ch;
+}
+.now h3 {
+  font: 700 clamp(1.3rem, 2.2vw, 1.8rem)/1.15 var(--name);
+}
+
+/* Buying is easy: two receipts on light ground, stamped while scrolling. */
+.trap {
+  overflow: clip;
+  margin-top: clamp(4.5rem, 9vw, 8rem);
+  padding: clamp(4rem, 8vw, 7.5rem) 0;
+  background: var(--lilac);
+  color: var(--night);
+}
+.trap .in,
+.crowd .in {
+  display: grid;
+  gap: 3rem;
+  align-items: center;
+}
+.trap h2 + p,
+.crowd h2 + p {
+  margin: 1.25rem 0 1.75rem;
+  max-width: 44ch;
+  font-size: 1.2rem;
+  line-height: 1.5;
+}
+.trap .main {
+  background: var(--night);
+  border-color: var(--night);
+  color: var(--lilac);
+}
+.trap .main:hover {
+  background: #3b1d78;
+  border-color: #3b1d78;
+}
+.trap .note {
+  grid-column: 1 / -1;
+  color: #55447a;
+}
+.receipts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1.75rem;
+}
+.receipt {
+  position: relative;
+  padding: 1.75rem 1.6rem 2.6rem;
+  background: #fffcff;
+  rotate: -2deg;
+  filter: drop-shadow(0 1.2rem 1.4rem rgb(90 40 160 / 0.28));
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 97%,
+    95% 100%,
+    90% 97%,
+    85% 100%,
+    80% 97%,
+    75% 100%,
+    70% 97%,
+    65% 100%,
+    60% 97%,
+    55% 100%,
+    50% 97%,
+    45% 100%,
+    40% 97%,
+    35% 100%,
+    30% 97%,
+    25% 100%,
+    20% 97%,
+    15% 100%,
+    10% 97%,
+    5% 100%,
+    0 97%
+  );
+}
+.receipt.stuck {
+  rotate: 1.6deg;
+}
+.receipt dt {
+  margin-bottom: 1rem;
+  font: 700 1.6rem/1.1 var(--name);
+}
+.receipt dd:not(.why, .stamp) {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 0.7rem 0;
+  border-top: 2px dashed #cdbce6;
+}
+.receipt b {
+  font: 750 2rem/1 var(--name);
+}
+.receipt .why {
+  min-height: 4.6em;
+  padding-top: 0.8rem;
+  border-top: 2px dashed #cdbce6;
+  color: #55447a;
+}
+.receipt .stamp {
+  position: relative;
+  width: max-content;
+  margin: 0.5rem 0 0 auto;
+  color: #7a2be0;
+  font-size: 2.3rem;
+}
+.receipt.stuck :is(.stamp, dd:nth-of-type(2) b) {
+  color: #c4301f;
+}
+
+/* Ghost Trade among other people. */
+.crowd {
+  padding: clamp(4rem, 8vw, 7.5rem) 0;
+  background: radial-gradient(70% 110% at 20% 40%, #7b2fe8, #43169b 55%, #230b56);
+}
+.demo {
+  padding: clamp(1.1rem, 2.6vw, 2rem);
+  border-radius: 1.8rem;
+  background: rgb(11 6 20 / 0.82);
+}
+.dots {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 1.25rem;
+}
+.dots svg {
+  position: absolute;
+  width: 11%;
+  margin: -7% -5.5%;
+  fill: #b58cff;
+  opacity: 0;
+  transform: scale(0) translateY(40%);
+  transition:
+    transform 0.45s var(--out),
+    opacity 0.2s,
+    fill 0.4s;
+}
+.dots .here,
+.dots .you {
+  opacity: 1;
+  transform: none;
+}
+.dots .you {
+  fill: var(--orchid);
+  transform: scale(1.35);
+}
+.dots b {
+  position: absolute;
+  left: 50%;
+  top: 76%;
+  translate: -50%;
+  font-weight: 650;
+  color: var(--orchid);
+  transition: opacity 0.3s;
+}
+.open .dots .you {
+  fill: #b58cff;
+  transform: none;
+}
+.open .dots b {
+  opacity: 0;
+}
+.demo label {
+  font-weight: 650;
+}
+.demo input {
+  display: block;
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  accent-color: var(--orchid);
+  cursor: pointer;
+}
+.says {
+  min-height: 3.6em;
+  font-size: 1.1rem;
+}
+.says strong {
+  display: block;
+  font: 700 2rem/1.15 var(--name);
+  color: var(--amber);
+}
+.open .says strong {
+  color: var(--orchid);
+}
+
+/* Eight tools as posters */
+.pillars {
+  display: grid;
+  gap: 3rem 1.5rem;
+  margin-top: 2.5rem;
+}
+.pillars h3 {
+  font: 700 1.6rem/1.1 var(--name);
+}
+.pillars > section > p {
+  margin-top: 0.3rem;
+  min-height: 3em;
+  color: var(--dusk);
+}
+.pillars ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0 0 1.1rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 1.3rem;
+  background: var(--shade);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.poster {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.poster img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.5s var(--out);
+}
+.poster:hover {
+  background: #3b1d78;
+}
+.poster:hover img,
+.poster:focus-visible img {
+  transform: scale(1.06) rotate(-1.5deg);
+}
+.poster .name {
+  position: relative;
+  display: block;
+  padding: 0.9rem 1.1rem 0;
+  font: 700 1.35rem/1.1 var(--name);
+  background: inherit;
+}
+.poster .line {
+  display: block;
+  padding: 0.35rem 1.1rem 0;
+  color: var(--dusk);
+}
+.poster:hover .line {
+  color: var(--lilac);
+}
+
+/* The token: the ground has the colour of the painting, so that the two melt together. */
+.coin {
+  margin-top: clamp(4.5rem, 9vw, 8rem);
+  background: #271054;
+}
+.coin .in {
+  display: grid;
+  gap: 1rem 4rem;
+  align-items: center;
+  padding-bottom: 3.5rem;
+}
+.coin img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.coin h2,
+.last h2 {
+  font-size: clamp(1.9rem, 3.7vw, 3.4rem);
+  line-height: 1.05;
+}
+.coin h2 + p {
+  margin-top: 1rem;
+  max-width: 40ch;
+  font-size: 1.25rem;
+  line-height: 1.45;
+}
+.coin dl {
+  margin: 1.75rem 0;
+}
+.coin dl > div {
+  display: grid;
+  grid-template-columns: 7.2rem 1fr;
+  gap: 0.75rem;
+  padding: 0.95rem 0;
+  border-top: 1px solid rgb(239 230 250 / 0.28);
+  line-height: 1.45;
+}
+.coin dt {
+  font: 700 1.2rem/1.3 var(--name);
+  color: var(--orchid);
+}
+.status {
+  margin-bottom: 1.75rem;
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--amber);
+  border-radius: 1.1rem;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+/* The same day twice: a comic page with rays behind two posters. The robot stands on the edge of each one. */
+.twice {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding: clamp(4rem, 8vw, 7rem) 0;
+  background: repeating-conic-gradient(from 4deg at 50% 62%, #6a2be0 0 9deg, #5a20c8 9deg 18deg);
+}
+.twice::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle, rgb(239 230 250 / 0.2) 1.6px, transparent 2px) 0 0 / 15px 15px;
+  mask-image:
+    radial-gradient(60% 60% at 100% 0, #000, transparent),
+    radial-gradient(60% 60% at 0 100%, #000, transparent);
+}
+.twice h2 {
+  max-width: 15em;
+  margin-inline: auto;
+  font-size: clamp(1.9rem, 3.7vw, 3.4rem);
+  line-height: 1.08;
+  text-align: center;
+}
+.twice h2 + p {
+  margin-top: 0.9rem;
+  font-size: 1.3rem;
+  text-align: center;
+}
+.sides {
+  display: grid;
+  gap: 9.5rem 0;
+  margin-top: 11.5rem;
+}
+.sides > div {
+  position: relative;
+  padding: 2.2rem clamp(1.3rem, 3vw, 2.6rem) 2rem;
+  border: 4px solid var(--night);
+  border-radius: 1.8rem;
+}
+.sides img {
+  position: absolute;
+  bottom: calc(100% - 0.55rem);
+  width: 12rem;
+  height: auto;
+}
+.sides h3 {
+  font: 760 clamp(1.7rem, 2.7vw, 2.5rem)/1.1 var(--name);
+}
+.sides ul {
+  margin-top: 1.1rem;
+}
+.sides li {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: 0.9rem;
+  align-items: start;
+  padding: 0.8rem 0;
+  border-top: 2px solid;
+  font-size: 1.15rem;
+  line-height: 1.4;
+}
+.sides li::before {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  font: 800 1.15rem/1 var(--text);
+}
+.alone {
+  background: #150a2b;
+  color: var(--lilac);
+  box-shadow: 0 1.4rem 0 -0.5rem rgb(11 6 20 / 0.45);
+}
+.alone img {
+  left: 1rem;
+}
+.alone h3 {
+  color: var(--coral);
+}
+.alone li {
+  border-color: rgb(239 230 250 / 0.16);
+}
+.alone li::before {
+  content: '\2715' / '';
+  background: var(--coral);
+  color: var(--night);
+}
+.together {
+  background: linear-gradient(160deg, #f7d9ee, var(--orchid) 75%);
+  color: var(--night);
+  box-shadow: 0 1.4rem 0 -0.5rem rgb(11 6 20 / 0.55);
+}
+.together img {
+  right: 1.5rem;
+}
+.together li {
+  border-color: rgb(11 6 20 / 0.16);
+  font-weight: 600;
+}
+.together li::before {
+  content: '\2713' / '';
+  background: var(--night);
+  color: var(--orchid);
+}
+.twice .actions {
+  justify-content: center;
+  margin-top: 3.5rem;
+}
+.twice .actions > * {
+  white-space: normal;
+}
+.twice .second {
+  border-color: var(--lilac);
+}
+
+/* The last word, on the colour of the buttons */
+.last {
+  overflow: clip;
+  background: var(--orchid);
+  color: var(--night);
+}
+.last .in {
+  display: grid;
+  gap: 1.5rem 3rem;
+  align-items: center;
+  padding-top: 3.5rem;
+}
+.last h2 + p {
+  margin: 1rem 0 1.75rem;
+  font-size: 1.3rem;
+  line-height: 1.4;
+}
+.last .main {
+  background: var(--night);
+  border-color: var(--night);
+  color: var(--lilac);
+}
+.last .main:hover {
+  background: #3b1d78;
+  border-color: #3b1d78;
+}
+.last .second {
+  border-color: var(--night);
+  color: var(--night);
+}
+.last .second:hover {
+  background: var(--night);
+  color: var(--lilac);
+}
+.last img {
+  display: block;
+  width: min(70vw, 25rem);
+  height: auto;
+  margin: 0 auto -2.5rem;
+}
+
+.end {
+  padding: 3.5rem 0 2rem;
+  background: #150a2b;
+  color: var(--dusk);
+}
+.end nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 2rem;
+}
+.end section > p {
+  font: 700 1.15rem/1.2 var(--name);
+  color: var(--lilac);
+}
+.end li {
+  margin-top: 0.3rem;
+}
+.end a {
+  display: inline-block;
+  padding: 0.4rem 0;
+  text-decoration: none;
+}
+.end a:hover {
+  color: var(--orchid);
+  text-decoration: underline;
+}
+.wordmark {
+  margin: 2.5rem 0 1rem;
+  font: 780 clamp(1.5rem, 7.9vw, 8rem)/1 var(--name);
+  font-stretch: 115%;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  color: #3b1d78;
+}
+
+/* Docs */
+.docs {
+  display: grid;
+  gap: 2.5rem;
+  padding: 2rem 0 5rem;
+}
+.contents section + section {
+  margin-top: 1.5rem;
+}
+.contents h2 {
+  font: 650 1.05rem/1.3 var(--text);
+  color: var(--dusk);
+}
+.contents a {
+  display: block;
+  margin-top: 0.2rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 0.7rem;
+  text-decoration: none;
+}
+.contents a:hover {
+  background: var(--shade);
+}
+.contents a[aria-current] {
+  background: var(--violet);
+  color: var(--night);
+  font-weight: 650;
+}
+.docs article {
+  min-width: 0;
+  max-width: 46rem;
+}
+.docs .cover {
+  float: right;
+  width: min(38%, 15rem);
+  height: auto;
+  margin: 0 0 1rem 1.5rem;
+  border-radius: 1.4rem;
+}
+.docs h1 {
+  font-size: clamp(2rem, 3.7vw, 3.2rem);
+}
+.docs h1:focus {
+  outline: none;
+}
+.docs .lead + .main {
+  margin-top: 1.4rem;
+}
+.docs article section {
+  clear: both;
+  padding-top: 2.75rem;
+}
+.docs article h2 {
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  margin-bottom: 1rem;
+}
+.docs article section > p + p {
+  margin-top: 0.8rem;
+}
+.docs ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.docs ol li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 2.75rem 1fr;
+  gap: 1rem;
+  align-items: start;
+  padding-bottom: 1.4rem;
+  position: relative;
+}
+.docs ol li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--violet);
+  color: var(--night);
+  font: 750 1.2rem/1 var(--name);
+}
+.docs ol li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 1.3rem;
+  top: 2.75rem;
+  bottom: 0;
+  width: 2px;
+  background: rgb(157 78 255 / 0.45);
+}
+.docs ol span {
+  padding-top: 0.55rem;
+}
+.docs dl > div {
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+}
+.docs dt {
+  font-weight: 650;
+  font-size: 1.1rem;
+}
+.docs dd {
+  margin-top: 0.2rem;
+  color: var(--dusk);
+}
+.onward {
+  display: block;
+  margin-top: 3rem;
+  padding: 1.3rem 1.5rem;
+  border-radius: 1.2rem;
+  background: var(--shade);
+  text-decoration: none;
+}
+.onward span {
+  color: var(--dusk);
+}
+.onward strong {
+  display: block;
+  font: 700 1.5rem/1.2 var(--name);
+}
+.onward:hover {
+  background: #3b1d78;
+}
+
+@media (min-width: 860px) {
+  .situations li {
+    width: 42%;
+  }
+  .answer {
+    position: absolute;
+    inset: 0 0 0 45%;
+  }
+  .situations ul {
+    min-height: 35rem;
+  }
+  .now {
+    grid-template-columns: 7rem 1fr;
+  }
+  .trap .in {
+    grid-template-columns: 5fr 7fr;
+    gap: 4rem;
+  }
+  .crowd .in {
+    grid-template-columns: 7fr 6fr;
+    gap: 4.5rem;
+  }
+  .sides {
+    grid-template-columns: 5fr 6fr;
+    align-items: center;
+    margin-top: 8rem;
+  }
+  .alone {
+    rotate: -2deg;
+    margin-right: -1.5rem;
+  }
+  .together {
+    z-index: 1;
+    padding-block: 2.8rem 2.6rem;
+  }
+  .together img {
+    width: 14.5rem;
+  }
+  .badges {
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+  }
+  .what > div {
+    grid-template-columns: 7fr 5fr;
+  }
+  .what ol {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3rem;
+  }
+  .what li {
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 1.75rem;
+  }
+  .what li img {
+    width: min(78%, 17rem);
+  }
+  .coin .in {
+    grid-template-columns: 1fr 1fr;
+    padding-block: 3rem;
+  }
+  .last .in {
+    grid-template-columns: 7fr 5fr;
+    padding-top: 2.5rem;
+  }
+  .docs {
+    grid-template-columns: 17rem minmax(0, 1fr);
+    gap: 4rem;
+  }
+  .contents {
+    position: sticky;
+    top: 6rem;
+    align-self: start;
+  }
+}
+@media (min-width: 1100px) {
+  .pillars {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .pillars ul {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+  /* Every other column hangs lower, like posters on a wall. */
+  .pillars > section:nth-child(even) {
+    margin-top: 3.5rem;
+  }
+}
+@media (max-width: 979px) {
+  .unfold {
+    display: flex;
+  }
+  .bar nav,
+  .bar .go {
+    display: none;
+  }
+  .bar .top {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .unfolded nav {
+    display: block;
+    flex-basis: 100%;
+    max-height: calc(100svh - 4.5rem);
+    overflow-y: auto;
+    padding-bottom: 1.5rem;
+  }
+  .menu > button {
+    width: 100%;
+    justify-content: space-between;
+    min-height: 3.4rem;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    font: 700 1.35rem/1 var(--name);
+  }
+  .menu ul {
+    position: static;
+    width: auto;
+    margin: 0 0 0.75rem;
+    box-shadow: none;
+  }
+}
+@media (max-width: 859px) {
+  .docs .contents {
+    order: 2;
+  }
+  .card .stamp {
+    top: -1.2rem;
+    right: 0.8rem;
+    background: rgb(16 8 32);
+    font-size: 1.7rem;
+  }
+  .answer {
+    margin: 0.6rem 0 1rem;
+  }
+  .docs .cover {
+    float: none;
+    width: 100%;
+    margin: 0 0 1.5rem;
+  }
+  .contents ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .receipt .stamp {
+    animation: slam linear both;
+    animation-timeline: view();
+    animation-range: entry 100% cover 30%;
+  }
+}
+
+/* An upright phone or tablet: the picture on top, the words below it. --s is the side of the square that the picture fills. */
+@media (max-width: 859px) and (orientation: portrait) {
+  .hero {
+    display: block;
+    min-height: 0;
+    margin-top: 0;
+    --s: min(100vw, 46svh);
+    padding-top: calc(var(--s) * 0.77);
+  }
+  .scene {
+    inset: auto;
+    top: calc(var(--s) * -0.19);
+    left: calc(50% - var(--s) * 1.45);
+    width: calc(var(--s) * 2.05);
+  }
+  .scene::after {
+    height: 28%;
+  }
+  .pitch {
+    padding-block: 0;
+  }
+  .pitch h1 {
+    font-size: clamp(1.65rem, 9vw, 3.4rem);
+  }
+  .pitch .lead {
+    max-width: 34ch;
+  }
+  .pitch .paste {
+    max-width: 36rem;
+  }
+}
+@media (min-width: 600px) and (max-width: 859px) and (orientation: portrait) {
+  .hero {
+    --s: min(100vw, 62svh);
+  }
+}

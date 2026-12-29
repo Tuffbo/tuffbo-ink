@@ -1,0 +1,9 @@
+node_modules/
+contracts/out/
+contracts/cache/
+.env*
+dist/
+.superpowers/
+.scratch/
+.secrets/
+.hostinger/

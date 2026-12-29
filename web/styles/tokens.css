@@ -1,0 +1,14 @@
+:root {
+  --night: #0b0614;
+  --shade: #1e1430;
+  --violet: #9d4eff;
+  --orchid: #e07fc0;
+  --lilac: #efe6fa;
+  --dusk: #b7a6ce;
+  --coral: #ff6f61;
+  --amber: #f3c26b;
+  --line: rgb(183 166 206 / 0.26);
+  --name: 'Anybody Variable', 'Arial Narrow', sans-serif;
+  --text: 'Atkinson Hyperlegible Next Variable', Verdana, sans-serif;
+  --out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}

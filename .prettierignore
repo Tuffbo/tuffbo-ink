@@ -1,0 +1,9 @@
+.scratch
+.secrets
+contracts
+data
+dist
+docs
+package-lock.json
+*.json
+deploy
