@@ -13,6 +13,7 @@ import {
   forgetKey,
   savedKey,
   saveKey,
+  tryNotice,
   turnOffNotices,
   turnOnNotices,
   type Notices,
@@ -201,12 +202,17 @@ const moodOf = (state: GuardState) =>
       : 'calm'
 
 function NoticeSwitch({ secret, on, onChange }: { secret: string; on: boolean; onChange(): void }) {
-  const [told, setTold] = useState<Notices | 'asking'>()
+  const [told, setTold] = useState<Notices | 'asking'>(),
+    [tested, setTested] = useState<'sent' | 'failed'>()
+  const test = async () =>
+    setTested((await tryNotice(WATCH.notices.testTitle, WATCH.notices.testText)) ? 'sent' : 'failed')
   const turnOn = async () => {
     setTold('asking')
     const answer = await turnOnNotices(secret)
     setTold(answer)
-    if (answer === 'on') onChange()
+    if (answer !== 'on') return
+    onChange()
+    await test()
   }
   const isOn = on || told === 'on'
   return (
@@ -220,6 +226,14 @@ function NoticeSwitch({ secret, on, onChange }: { secret: string; on: boolean; o
           </button>
         </p>
       )}
+      {isOn && (
+        <p className="actions">
+          <button type="button" onClick={() => void test()}>
+            {WATCH.notices.test}
+          </button>
+        </p>
+      )}
+      {isOn && tested && <p role="alert">{tested === 'sent' ? WATCH.notices.sent : WATCH.notices.failed}</p>}
       {(told === 'blocked' || told === 'unsupported' || told === 'failed') && (
         <p role="alert">{WATCH.notices[told]}</p>
       )}

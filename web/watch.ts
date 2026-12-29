@@ -48,6 +48,18 @@ export async function turnOnNotices(key: string): Promise<Notices> {
   }
 }
 
+/** Shows a notification from this page. The system can hide it without telling us, so the owner has to look. */
+export async function tryNotice(title: string, body: string): Promise<boolean> {
+  try {
+    const registration = await navigator.serviceWorker.getRegistration()
+    if (!registration) return false
+    await registration.showNotification(title, { body, icon: '/icon-192.png' })
+    return true
+  } catch {
+    return false
+  }
+}
+
 export async function turnOffNotices(): Promise<void> {
   if (!canNotify()) return
   const registration = await navigator.serviceWorker.getRegistration().catch(() => undefined)

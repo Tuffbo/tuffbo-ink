@@ -951,9 +951,13 @@ export const WATCH = {
   },
   notices: {
     title: 'Notifications',
-    on: 'Warnings pop up on this device, even when tuffbo.com is closed.',
+    on: 'They’re on for this browser. Warnings come even when tuffbo.com is closed.',
     off: 'Without notifications, you only see a warning when you open this page.',
     button: 'Turn on notifications',
+    test: 'Show me a test',
+    testTitle: 'Tuffbo Night Watch',
+    testText: 'This is a test. Real warnings look like this.',
+    sent: 'We just showed you a test. If you didn’t see it, your device is hiding notifications from this browser. On Windows, open Settings, System, Notifications, and turn on your browser there. On a phone or a Mac, look for your browser under Notifications in the settings.',
     blocked:
       'Your browser is blocking notifications from us. Allow them for tuffbo.com in the browser settings, and then press the button again.',
     unsupported:

@@ -120,6 +120,18 @@ test('a browser without notifications gets another way', async () => {
   await click('Turn on notifications')
   visible(/Add to Home Screen/)
 })
+test('a test notification says what to do when nothing pops up', async () => {
+  const showNotification = vi.fn(async () => {})
+  Object.defineProperty(navigator, 'serviceWorker', {
+    configurable: true,
+    value: { getRegistration: async () => ({ showNotification }) },
+  })
+  await signedIn({ pushes: true })
+  await click('Show me a test')
+  expect(showNotification).toHaveBeenCalledOnce()
+  visible(/your device is hiding notifications/)
+  Reflect.deleteProperty(navigator, 'serviceWorker')
+})
 test('the key for programs is shown once, together with how to use it', async () => {
   answers['api-key'] = { apiKey: 'api-secret' }
   await signedIn()

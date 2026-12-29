@@ -337,7 +337,7 @@ export const DOCS: Topic[] = [
       steps: [
         'Open Night Watch and connect the wallet that holds your $TUFF.',
         'Press "Start watching" and sign the text in your wallet app. It’s not a transaction and costs nothing.',
-        'Press "Turn on notifications" and allow them when your browser asks.',
+        'Press "Turn on notifications" and allow them when your browser asks. We show a test right away. If you don’t see it, turn on your browser in the notification settings of your device.',
         'Wait a few minutes for the first look. You can close the page.',
       ],
     },
