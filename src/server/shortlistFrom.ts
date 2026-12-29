@@ -17,10 +17,11 @@ type Options = {
   folder: string
   wellKnown: Address[]
   guard: Pick<Guard, 'ping'>
+  isRobber(token: Address): boolean
 }
 
 /** Opens the Shortlist and keeps it fresh for as long as the server runs. */
-export function shortlistFrom({ client, logs, folder, wellKnown, guard }: Options): Shortlist {
+export function shortlistFrom({ client, logs, folder, wellKnown, guard, isRobber }: Options): Shortlist {
   let last: bigint | undefined,
     isOver = false
   const shortlist = openShortlist({
@@ -41,6 +42,7 @@ export function shortlistFrom({ client, logs, folder, wellKnown, guard }: Option
         ...(pool?.usd !== undefined && { usd: pool.usd }),
       }
     },
+    isRobber,
     isOld: (token) => wasUsedBefore(logs, token, last! - DAY_IN_BLOCKS),
     onPass(passed) {
       const text = aboutPassed(passed.map(({ name, token, usd }) => ({ name: plainName(name, token), usd })))

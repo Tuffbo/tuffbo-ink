@@ -4,6 +4,7 @@ import { tasteAgain, type Change } from '../../src/bite/again.ts'
 import { bite } from '../../src/bite/bite.ts'
 import type { Pool } from '../../src/bite/trade.ts'
 import type { BiteReport, CheckId, Finding } from '../../src/bite/types.ts'
+import { withCase } from '../../src/siren/case.ts'
 import { ink } from '../client.ts'
 import { BITE } from '../copy.ts'
 import { knownToken } from '../known.ts'
@@ -14,6 +15,7 @@ import { Trade } from './Trade.tsx'
 import { Untrusted } from './Untrusted.tsx'
 import { useCopy } from './useCopy.ts'
 import { toolPath } from '../route.ts'
+import { caseOf } from '../siren.ts'
 
 /** A real token that all checks can finish. We neither know its makers nor recommend it. */
 const EXAMPLE = '0xcf010BA185Fd6ee6027b141e2C32614D673f8258'
@@ -58,10 +60,12 @@ export function Bite({ rest: linked, given, onMood, as }: ArmProps & { as?: Wall
   const taste = (token: string) =>
     start(async (onFinding) => {
       const before = lastTaste(token)
-      const [report, block] = await Promise.all([
+      const [tested, block, robbed] = await Promise.all([
         bite(ink, token, { onFinding }).catch(() => failed(token)),
         ink.getBlockNumber().then(String, () => undefined),
+        isAddress(token, { strict: false }) ? caseOf(token) : undefined,
       ])
+      const report = withCase(tested, robbed)
       if (block && report.verdict !== 'cannot-check')
         rememberTaste({ token: report.token, block, danger: report.verdict === 'danger' })
       return { report, at: Date.now(), ...(block && { block }), ...(before && { before }) }

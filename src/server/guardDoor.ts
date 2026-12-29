@@ -1,7 +1,9 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { getAddress, isAddress } from 'viem'
 import { API_CHECKS_A_DAY } from '../ourToken.ts'
 import type { Guard } from '../guard/guard.ts'
 import type { Shortlist } from '../shortlist/list.ts'
+import type { Siren } from '../siren/siren.ts'
 import { readSubscription } from '../guard/push.ts'
 import type { Sale, Till } from './paid.ts'
 import { visitorOf } from './visitor.ts'
@@ -35,6 +37,7 @@ export function openGuardDoor({
   guard,
   sale,
   shortlist,
+  siren,
   trustProxy = false,
   perMinute = 30,
   mostChecks = 4,
@@ -42,6 +45,7 @@ export function openGuardDoor({
   guard: Guard
   sale: Sale
   shortlist: Pick<Shortlist, 'view'>
+  siren: Pick<Siren, 'view' | 'find'>
   trustProxy?: boolean
   perMinute?: number
   mostChecks?: number
@@ -86,6 +90,8 @@ export function openGuardDoor({
         return guard.setQuiet(key, text('topic'), isOn)
       case 'pings':
         return guard.setPings(key, isOn)
+      case 'sirens':
+        return guard.setSirens(key, isOn)
       case 'shortlist':
         return shortlist.view(guard.isHolder(key))
       case 'wallet':
@@ -116,6 +122,12 @@ export function openGuardDoor({
 
     const apiKey = /^Bearer ([\w-]{43})$/.exec(req.headers.authorization ?? '')?.[1]
 
+    if (url.pathname === '/api/siren') {
+      if (req.method !== 'GET' && req.method !== 'HEAD')
+        return say(405, { error: 'Use GET.' }, { allow: 'GET, HEAD' })
+      if (isTooOften(visitor)) return say(429, { error: 'Too many requests.' }, { 'retry-after': '60' })
+      return say(200, siren.view())
+    }
     if (url.pathname === '/api/shortlist') {
       if (req.method !== 'GET' && req.method !== 'HEAD')
         return say(405, { error: 'Use GET.' }, { allow: 'GET, HEAD' })
@@ -138,6 +150,9 @@ export function openGuardDoor({
         const allowed = await guard.useApiKey(apiKey)
         if (allowed !== 'ok') return say(REFUSED[allowed][0], { error: REFUSED[allowed][1] })
         const answer = await sale.answer(input).catch(() => null)
+        const robbed = isAddress(input) ? siren.find(getAddress(input)) : undefined
+        // A proven theft counts more than any test, also when the test could not be finished.
+        if (robbed) return say(200, { ...answer, verdict: 'danger', siren: robbed })
         return answer ? say(200, answer) : say(503, { error: 'This token could not be checked right now.' })
       } finally {
         checks--

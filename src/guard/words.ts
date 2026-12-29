@@ -29,6 +29,13 @@ export function aboutPassed(passed: { name: string; usd: number }[]): string {
   return `${passed.length} new tokens just passed our tests: ${names.join(', ')}${passed.length > 5 ? ' and more' : ''}. New tokens can still go to zero.`
 }
 
+/** For somebody who holds a token that just robbed another wallet. */
+export const aboutTheft = (name: string, thief: Address): string =>
+  `Somebody was just robbed. ${short(thief)} took ${name} out of a wallet that never allowed it, and you hold ${name} too. The same can happen to you, so sell it now if you still can.`
+/** For everybody else who wants to hear about it. */
+export const aboutTheftElsewhere = (name: string, thief: Address): string =>
+  `Theft on Ink: ${short(thief)} took ${name} out of a wallet that never allowed it. You don’t hold it. Don’t buy it.`
+
 export type Taker = 'wallet' | 'contract' | { name: string; status: 'hacked' | 'closed' }
 export function aboutRight(name: string, taker: Taker): string {
   const who =

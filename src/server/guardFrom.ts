@@ -10,10 +10,11 @@ import { hostname } from 'node:os'
 import { openDuty, type Duty } from './duty.ts'
 import { openGuardDoor } from './guardDoor.ts'
 import { shortlistFrom } from './shortlistFrom.ts'
+import { sirenFrom } from './sirenFrom.ts'
 import type { Till } from './paid.ts'
 import { tokenSale } from './shop.ts'
 
-/** Opens Night Watch and the Shortlist when it has a key for messages and a folder for its list. No message repeats the key. */
+/** Opens Night Watch, the Shortlist and the siren when it has a key for messages and a folder for its list. No message repeats the key. */
 export function guardFrom(
   { PUSH_KEY, GUARD_FOLDER }: { PUSH_KEY?: string | undefined; GUARD_FOLDER?: string | undefined },
   origin: string | undefined,
@@ -38,18 +39,31 @@ export function guardFrom(
         trusted,
       })
       guard.start()
+      const siren = sirenFrom({
+        logs: logsClient(),
+        folder: GUARD_FOLDER,
+        wellKnown: trusted,
+        onCase(found) {
+          shortlist.condemn(found.token)
+          guard
+            .warnOfTheft(found)
+            .catch((error: Error) => console.error(`Siren: a warning failed (${error.name})`))
+        },
+      })
       const shortlist = shortlistFrom({
         client: inkClient(),
         logs: logsClient(),
         folder: GUARD_FOLDER,
         wellKnown: trusted,
         guard,
+        isRobber: (token) => siren.find(token) !== undefined,
       })
-      open = openGuardDoor({ guard, sale: tokenSale(inkClient()), shortlist, trustProxy })
+      open = openGuardDoor({ guard, sale: tokenSale(inkClient()), shortlist, siren, trustProxy })
       return async () => {
         // The door stays open until the last round is over.
         await guard.close()
         shortlist.close()
+        siren.close()
         open = undefined
       }
     },

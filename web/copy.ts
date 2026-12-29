@@ -6,7 +6,17 @@ import type { Secret } from '../src/secrets.ts'
 export const PRODUCT_NAME = 'Tuffbo'
 
 export type ToolId =
-  'pay' | 'dollars' | 'bite' | 'crowd' | 'ghost' | 'onetime' | 'smell' | 'letgo' | 'watch' | 'shortlist'
+  | 'pay'
+  | 'dollars'
+  | 'bite'
+  | 'crowd'
+  | 'ghost'
+  | 'onetime'
+  | 'smell'
+  | 'letgo'
+  | 'watch'
+  | 'shortlist'
+  | 'siren'
 export type Pillar = 'Payments' | 'Trading' | 'Privacy' | 'Security'
 
 export const TOOLS: Record<ToolId, { name: string; line: string; pillar: Pillar }> = {
@@ -26,6 +36,11 @@ export const TOOLS: Record<ToolId, { name: string; line: string; pillar: Pillar 
     name: 'Shortlist',
     line: 'New tokens on Ink that passed our tests today',
     pillar: 'Trading',
+  },
+  siren: {
+    name: 'Siren',
+    line: 'One wallet gets robbed, and everyone else hears it',
+    pillar: 'Security',
   },
   watch: {
     name: 'Night Watch',
@@ -196,6 +211,15 @@ export const EXAMPLES: Record<
       ['MOON, people trade it a lot', 'can’t be sold', 'bad'],
     ],
   },
+  siren: {
+    top: 'Just now on Ink',
+    big: '1 wallet robbed',
+    rows: [
+      ['MOON left a wallet', 'nobody allowed it', 'bad'],
+      ['Same trick, new wallet', 'worked again', 'bad'],
+      ['Others who hold MOON', 'warned'],
+    ],
+  },
 }
 
 export const HOME = {
@@ -262,7 +286,7 @@ export const HOME = {
     note: 'We made these numbers up to show the idea.',
     button: 'Test a token now',
   },
-  all: 'Ten tools. Use one, or all of them.',
+  all: 'Eleven tools. Use one, or all of them.',
   allText: 'They work on their own and they work together. If a check doesn’t go through, we’ll tell you.',
   pillars: {
     Payments: 'Get paid, and send dollars.',
@@ -286,6 +310,12 @@ export const HOME = {
           : `It could be you or any of ${n} other people.`,
     note: (opens: number) =>
       `In this example it opens at ${opens}. The real number is between 3 and 14, and it stays secret, so that nobody can count back to you.`,
+  },
+  siren: {
+    title: 'One wallet gets robbed. Everyone else hears it.',
+    text: 'In December 2026, the wallet that made a token called INKU took coins out of 92 wallets. None of them had allowed it. It went on for five days, and 91 of them only got the token after the first theft. Nobody had warned them.',
+    now: 'So we built Siren. It reads every coin that moves on Ink. When coins leave a wallet and the owner didn’t allow it, all our tools turn that token down, and the phones of $TUFF holders who have it start to ring.',
+    button: 'Open the Siren',
   },
   sift: {
     title: (launched: string, passed: string) =>
@@ -312,6 +342,10 @@ export const HOME = {
       [
         'Night Watch',
         'Also from 100,000. We test the tokens in your wallet all day and night, and sends you a warning when one turns bad.',
+      ],
+      [
+        'Siren',
+        'Also from 100,000. If someone’s coins get stolen and you hold the same token, your phone tells you right away.',
       ],
       [
         'Alarms',
@@ -413,6 +447,8 @@ export const BITE = {
 }
 
 export const SMELL = {
+  thief: (names: number, wallets: number) =>
+    `Don’t send anything here. This address took coins out of ${wallets} ${wallets === 1 ? 'wallet' : 'wallets'} without permission${names > 1 ? `, with ${names} tokens` : ''}.`,
   intro:
     'Paste the address that you are about to pay. We compare it with the ones that you saved, and look at what it is on Ink.',
   new: 'You have not saved this address before',
@@ -950,6 +986,48 @@ export const GHOST = {
   tradeNote: 'Everything here is bought and sold by your new address. Your own wallet is not asked:',
 }
 
+export const SIREN = {
+  intro:
+    'Some tokens let their maker take coins right out of your wallet. The first person it happens to can’t do anything. But everyone else still can, if somebody tells them.',
+  asking: 'Listening…',
+  noAnswer: 'We can’t reach the siren right now. We’ll keep trying while this page is open.',
+  starting: 'The siren is starting up. This takes a moment.',
+  quiet: 'All quiet. We’ve seen no theft in the last 24 hours.',
+  ringing: 'A token robbed somebody in the last 24 hours. Look below before you buy anything.',
+  read: (n: string) => `We read ${n} coin movements on Ink in the last 24 hours.`,
+  cases: 'Tokens that robbed people',
+  facts: (victims: number, days: number) =>
+    `Coins were taken out of ${victims} ${victims === 1 ? 'wallet' : 'wallets'} without permission${days > 0 ? `, over ${days} ${days === 1 ? 'day' : 'days'}` : ''}.`,
+  late: (late: number, all: number) => `${late} of the ${all} got their first coins after the first theft.`,
+  token: 'The token',
+  thief: 'Who took the coins',
+  see: 'See the first theft on the explorer',
+  test: 'Test this token',
+  dots: {
+    label: (all: number, late: number) =>
+      `${all} dots, one for each robbed wallet. ${late} of them got the token after the first theft.`,
+    one: 'The first one robbed',
+    late: (n: number) => `${n} who got the token later, and were robbed too`,
+  },
+  ring: {
+    title: 'Get the call in time',
+    text: 'This page is free for everyone. If you hold 100,000 $TUFF, you don’t have to keep it open: when a token in your wallet robs somebody, we send a warning to your phone right away.',
+    button: 'Turn on Night Watch',
+    on: 'You’re covered. If a token in your wallet robs somebody, you get a warning right away.',
+    all: 'Also tell me about thefts with tokens I don’t hold',
+    off: 'Notifications are still off in this browser. Turn them on in Night Watch.',
+  },
+  how: {
+    title: 'How we know it’s a theft',
+    steps: [
+      'We read every coin movement on Ink, block by block.',
+      'If somebody else moved coins out of a wallet, we play the same move again in a simulation, on a new wallet that never allowed anything.',
+      'If the coins leave that wallet too, the token doesn’t ask for permission. That’s a theft, and the siren goes off.',
+    ],
+    gaps: 'We can’t catch every trick. We leave out the well-known tokens, because a company like Circle can be made to freeze or take back coins by law. A quiet siren doesn’t mean a token is good, so test it before you buy.',
+  },
+}
+
 export const SHORTLIST = {
   intro:
     'Our robot looks at every token that starts trading on Ink. It checks how much real money is in the pool, and then tries to sell the token. These are the ones from the last 24 hours that passed.',
@@ -1073,7 +1151,7 @@ export const WATCH = {
     title: 'Also tell me when',
     out: 'money leaves one of my wallets',
     in: 'I get paid in dollars, from $1 up',
-    always: 'You always get warnings about bad tokens, new permissions, and copied addresses.',
+    always: 'You always get warnings about bad tokens, thefts, new permissions, and copied addresses.',
   },
   wallets: {
     title: 'What we’re watching',

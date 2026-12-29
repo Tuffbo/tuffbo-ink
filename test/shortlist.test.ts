@@ -20,7 +20,8 @@ function open(folder = mkdtempSync('.scratch/tmp-list-')) {
     results = new Map<Address, Tested | Tested[]>(),
     asked: Address[] = [],
     told: string[][] = [],
-    old = new Set<Address>()
+    old = new Set<Address>(),
+    robbers = new Set<Address>()
   const list = openShortlist({
     folder,
     now: () => time,
@@ -42,6 +43,7 @@ function open(folder = mkdtempSync('.scratch/tmp-list-')) {
       return now
     },
     isOld: async (token) => old.has(token),
+    isRobber: (token) => robbers.has(token),
     onPass: (tokens) => told.push(tokens.map(({ token }) => token)),
   })
   return {
@@ -51,6 +53,7 @@ function open(folder = mkdtempSync('.scratch/tmp-list-')) {
     asked,
     told,
     old,
+    robbers,
     folder,
     bear: (...tokens: Address[]) => (born = tokens),
     wait: (ms: number) => (time += ms),
@@ -285,4 +288,19 @@ test('a list that was handed over writes nothing and pings nobody', async () => 
   await round
   expect(told).toEqual([])
   expect(readFileSync(join(folder, 'shortlist.json'), 'utf8')).toBe(before)
+})
+
+test('a token that robbed somebody leaves the list at once, and no clean test brings it back', async () => {
+  const { list, market, results, robbers, bear, wait } = open()
+  await list.round()
+  bear(A)
+  market.set(A, {})
+  results.set(A, PASS)
+  await list.round()
+  robbers.add(A)
+  list.condemn(A)
+  expect(list.view(true)).toMatchObject({ list: [], traps: [{ token: A, dangers: ['theft'] }] })
+  wait(15 * 60_000)
+  await list.round()
+  expect(list.view(true)).toMatchObject({ list: [], traps: [{ token: A, dangers: ['theft'] }] })
 })

@@ -22,6 +22,7 @@ const state = (more: Partial<GuardState> = {}): GuardState => ({
   hasApiKey: false,
   quiet: [],
   pings: false,
+  sirens: false,
   ...more,
 })
 type Asked = { do: string; [more: string]: unknown }

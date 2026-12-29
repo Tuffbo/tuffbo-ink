@@ -21,7 +21,17 @@ import { both, compare, isNews, lookAt, readDecimals, readNames, type Look } fro
 import { guardMessage, MESSAGE_LIFE_MS } from './message.ts'
 import { amountText, ethThatLeft, readTheMoves } from './moves.ts'
 import type { Notice, Pusher, Subscription } from './push.ts'
-import { aboutLeft, aboutPaid, aboutRight, aboutToken, aboutTraps, SAY, type Taker } from './words.ts'
+import {
+  aboutLeft,
+  aboutPaid,
+  aboutRight,
+  aboutTheft,
+  aboutTheftElsewhere,
+  aboutToken,
+  aboutTraps,
+  SAY,
+  type Taker,
+} from './words.ts'
 
 const MINUTE = 60_000
 const DAY = 24 * 60 * MINUTE
@@ -74,6 +84,7 @@ export type GuardState = {
   hasApiKey: boolean
   quiet: Topic[]
   pings: boolean
+  sirens: boolean
 }
 export type Guard = ReturnType<typeof openGuard>
 type Reply<T> = T | { problem: Problem }
@@ -262,6 +273,7 @@ export function openGuard({
       hasApiKey: account.api !== undefined,
       quiet: account.quiet ?? [],
       pings: account.pings === true,
+      sirens: account.sirens === true,
     }
   }
   /** Changes something for a browser that is signed in, and answers with the new state. */
@@ -294,6 +306,38 @@ export function openGuard({
       if (isOn) account.pings = true
       else delete account.pings
     })
+  const setSirens = (key: string, isOn: boolean) =>
+    change(key, ({ account }) => {
+      if (isOn) account.sirens = true
+      else delete account.sirens
+    })
+  /** A token just robbed somebody. Everybody who holds it hears about it now, not at the next round. */
+  async function warnOfTheft({ token, name, thief }: { token: Address; name: string; thief: Address }) {
+    const path = `/bite-first/${token}`
+    const pairs = accounts
+      .filter((account) => account.pausedAt === undefined)
+      .flatMap((account) =>
+        account.wallets.map((wallet) => ({ account, wallet, owner: wallet.address, token })),
+      )
+    const amounts = await balances(pairs)
+    const holders = new Map<Account, Watched[]>()
+    pairs.forEach(({ account, wallet }, i) => {
+      // Without an answer the owner should rather hear it once too often.
+      const isIn = amounts[i] === null ? wallet.tokens[token] !== undefined : amounts[i]! > 0n
+      if (isIn) holders.set(account, [...(holders.get(account) ?? []), wallet])
+    })
+    await inTurns([...new Set(pairs.map(({ account }) => account))], 10, async (account) => {
+      const robbable = holders.get(account)
+      if (!robbable) {
+        if (account.sirens) await push(account, { text: aboutTheftElsewhere(name, thief), path })
+        return
+      }
+      for (const { tokens } of robbable)
+        if (tokens[token]) tokens[token].told = [...new Set([...tokens[token].told, 'theft' as const])]
+      await tell(account, [{ wallet: robbable[0]!.address, text: aboutTheft(name, thief), path }])
+    })
+    save()
+  }
   /** Tells every holder who asked for it that a token got on the Shortlist. */
   const ping = (notice: Notice): Promise<void> =>
     inTurns(
@@ -631,7 +675,9 @@ export function openGuard({
     setPush,
     setQuiet,
     setPings,
+    setSirens,
     ping,
+    warnOfTheft,
     isHolder,
     setToken,
     setWallet,

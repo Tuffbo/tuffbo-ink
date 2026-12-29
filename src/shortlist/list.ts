@@ -54,6 +54,7 @@ type Options = {
   test(token: Address): Promise<Tested>
   /** Says whether people already used this token before the last 24 hours. */
   isOld(token: Address): Promise<boolean>
+  /** Says whether this token already robbed somebody. */ isRobber?(token: Address): boolean
   onPass(entries: Entry[]): void
   now?: () => number
   confirmMs?: number
@@ -67,6 +68,7 @@ export function openShortlist({
   market,
   test,
   isOld,
+  isRobber = () => false,
   onPass,
   now = Date.now,
   confirmMs = 15_000,
@@ -142,7 +144,10 @@ export function openShortlist({
     return second.verdict === 'danger' && dangers.length > 0 ? { ...second, dangers } : null
   }
 
-  function take(token: Address, pool: Market, result: Tested): Entry | undefined {
+  function take(token: Address, pool: Market, tested: Tested): Entry | undefined {
+    const result: Tested = isRobber(token)
+      ? { ...tested, verdict: 'danger', dangers: [...new Set([...tested.dangers, 'theft' as const])] }
+      : tested
     const before = kept.get(token),
       time = now()
     const entry = {
@@ -251,6 +256,11 @@ export function openShortlist({
   return {
     round,
     view,
+    /** Takes a token off the list at once, because it just robbed somebody. */
+    condemn(token: Address) {
+      const entry = kept.get(token)
+      if (entry) entry.dangers = [...new Set([...(entry.dangers ?? []), 'theft' as const])]
+    },
     /** From now on nothing is written and nobody is told, also when a round is still running. */
     close() {
       isClosed = true

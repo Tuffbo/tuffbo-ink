@@ -332,6 +332,42 @@ export const DOCS: Topic[] = [
     },
   ]),
   guide(
+    'siren',
+    'Hear about thefts on Ink',
+    'What the siren listens for, and how to get the call on your phone.',
+    [
+      {
+        title: 'Look at the siren',
+        steps: [
+          'Open the Siren. You don’t need a wallet.',
+          'Read the line at the top. It says if a token robbed somebody in the last 24 hours.',
+          'Press "See the first theft on the explorer" to check a case yourself.',
+        ],
+      },
+      {
+        title: 'Get the call on your phone',
+        steps: [
+          'Open Night Watch with a wallet that holds at least 100,000 $TUFF and press "Start watching".',
+          'Turn on notifications there.',
+          'When a token in your wallet robs somebody, you get a warning right away. Try to sell it before it’s your turn.',
+        ],
+      },
+      {
+        title: 'What happens in the other tools',
+        text: [
+          'Bite First calls the token dangerous, whatever the test says, and we don’t let you buy it here. The Shortlist drops it. Smell the Address warns you about the wallet that took the coins.',
+          'We only call it a theft when the same move also works on a new wallet that never allowed anything. A permission you gave by mistake is something else. You can take those back in Let Go.',
+        ],
+      },
+      {
+        title: 'For your own program',
+        text: [
+          'GET https://tuffbo.com/api/siren answers with all thefts we know about. It’s open to everyone.',
+        ],
+      },
+    ],
+  ),
+  guide(
     'shortlist',
     'Find new tokens that passed',
     'What the Shortlist shows, and how to see it an hour earlier.',
@@ -473,6 +509,10 @@ export const DOCS: Topic[] = [
           [
             'Night Watch',
             'Also from 100,000. We test the tokens in your wallet all day and night and warn you when one turns bad.',
+          ],
+          [
+            'Siren',
+            'Also from 100,000. When a token in your wallet robs somebody else, you get a warning right away. The list of thefts is open to everyone.',
           ],
           [
             'Alarms',

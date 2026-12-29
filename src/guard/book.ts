@@ -31,6 +31,8 @@ export type Account = {
   api?: string
   /** The owner wants a message when a token gets on the Shortlist. */
   pings?: true
+  /** The owner wants to hear about every theft on Ink, also of tokens that nobody here holds. */
+  sirens?: true
   /** News that the owner does not want. */
   quiet?: Topic[]
   /** The newest first. */

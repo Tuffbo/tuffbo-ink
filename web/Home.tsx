@@ -15,13 +15,14 @@ import type { Mood } from './mascot/Mascot.tsx'
 import { docsPath, readRoute } from './route.ts'
 import { TokenAddress } from './TokenAddress.tsx'
 import type { Counts } from '../src/shortlist/list.ts'
+import { Dots } from './Dots.tsx'
 import { Funnel } from './Funnel.tsx'
 import { readPublicShortlist } from './shortlist.ts'
 
 /** Opens a tool. `given` is checked there at once. It is handed over in memory and never put into the link. */
 export type OpenTool = (tool: ToolId, from: string, given?: string) => void
-/** These two have a large place of their own on the page. */
-const ON_ITS_OWN: ToolId[] = ['watch', 'shortlist']
+/** These have a large place of their own on the page. */
+const ON_ITS_OWN: ToolId[] = ['watch', 'shortlist', 'siren']
 const PILLARS: Pillar[] = ['Payments', 'Trading', 'Privacy', 'Security']
 
 export function Home({ mood, open, onLimits }: { mood: Mood; open: OpenTool; onLimits(): void }) {
@@ -45,6 +46,21 @@ export function Home({ mood, open, onLimits }: { mood: Mood; open: OpenTool; onL
           <li key={fact}>{fact}</li>
         ))}
       </ul>
+
+      <section className="siren" aria-labelledby="siren">
+        <div className="in">
+          <div>
+            <h2 id="siren">{HOME.siren.title}</h2>
+            <p>{HOME.siren.text}</p>
+            <Dots all={92} late={91} />
+            <p>{HOME.siren.now}</p>
+            <button type="button" className="main" data-opener="siren" onClick={() => open('siren', 'siren')}>
+              {HOME.siren.button}
+            </button>
+          </div>
+          <img src={ART.siren} width={800} height={800} alt="" loading="lazy" />
+        </div>
+      </section>
 
       <Sift open={open} />
 

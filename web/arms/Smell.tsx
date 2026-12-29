@@ -8,12 +8,15 @@ import {
   saveContact,
   type Comparison,
 } from '../../src/wallet/contacts.ts'
+import type { Case } from '../../src/siren/case.ts'
 import { ink } from '../client.ts'
 import { HOME, SMELL } from '../copy.ts'
+import { casesBy } from '../siren.ts'
 import { Ask, useLatest, Verdict, type ArmProps } from './parts.tsx'
 import { Untrusted } from './Untrusted.tsx'
 
-type Result = { address: Address; compared: Comparison; kind: AddressKind | null } | { bad: string }
+type Result =
+  { address: Address; compared: Comparison; kind: AddressKind | null; thefts: Case[] } | { bad: string }
 
 export function Smell({ given, onMood }: ArmProps) {
   const { busy, result, run } = useLatest<Result>(),
@@ -29,12 +32,16 @@ export function Smell({ given, onMood }: ArmProps) {
       onMood('tasting')
       const address = getAddress(text),
         compared = compareWithContacts(address, contacts)
-      const kind = await readKind(ink, address).catch(() => null)
+      const [kind, thefts] = await Promise.all([readKind(ink, address).catch(() => null), casesBy(address)])
       if (isLatest())
         onMood(
-          compared.result === 'lookalike' ? 'alarmed' : compared.result === 'same' ? 'pleased' : 'unsure',
+          thefts.length > 0 || compared.result === 'lookalike'
+            ? 'alarmed'
+            : compared.result === 'same'
+              ? 'pleased'
+              : 'unsure',
         )
-      return { address, compared, kind }
+      return { address, compared, kind, thefts }
     })
   useEffect(() => {
     if (start) void check(start.trim())
@@ -70,6 +77,14 @@ export function Smell({ given, onMood }: ArmProps) {
                 SMELL.empty
               ))}
       </Verdict>
+      {done && done.thefts.length > 0 && (
+        <p className="verdict danger" role="alert">
+          {SMELL.thief(
+            done.thefts.length,
+            done.thefts.reduce((sum, { victims }) => sum + victims, 0),
+          )}
+        </p>
+      )}
       {done && compared && (
         <>
           {compared.result === 'lookalike' && (

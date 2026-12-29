@@ -21,6 +21,7 @@ export async function ask<T extends object = GuardState>(request: {
     | 'push'
     | 'quiet'
     | 'pings'
+    | 'sirens'
     | 'shortlist'
     | 'token'
     | 'wallet'

@@ -34,9 +34,11 @@ Our token lives on Ink at this address:
 
 If the address is different, it isn’t ours. Its price can drop to zero.
 
+Siren reads every coin movement on Ink. When a token takes coins out of a wallet that never allowed it, we try the same move on a new wallet in a simulation. If it works there too, the theft goes on a public list, all our tools turn the token down, and holders of 100,000 $TUFF who have the token get a warning.
+
 The Shortlist shows new tokens on Ink that hold real money and passed our tests. Everybody can read it. A wallet with 100,000 $TUFF sees each token an hour earlier and can get a ping.
 
-A wallet with 100,000 $TUFF can turn on Night Watch. It warns you when a token turns bad, money leaves, somebody gets a permission, or a copied address shows up in your history, and it tells you when you get paid. You also get a key for 100 token checks a day, for a bot or an AI agent. With 500,000, all of this covers five more wallets. The other eight tools are open to everyone. More on [the token page](https://tuffbo.com/docs/token).
+A wallet with 100,000 $TUFF can turn on Night Watch. It warns you when a token turns bad, money leaves, somebody gets a permission, or a copied address shows up in your history, and it tells you when you get paid. You also get a key for 100 token checks a day, for a bot or an AI agent. With 500,000, all of this covers five more wallets. Siren and the other tools are open to everyone. More on [the token page](https://tuffbo.com/docs/token).
 
 ## Good to know
 

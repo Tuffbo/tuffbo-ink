@@ -78,6 +78,7 @@ const token = async (holder: Address, symbol = 'ABC') => {
   return address
 }
 
+const ROBBER = getAddress('0x00000000000000000000000000000000000000dd')
 const FINE: Look = {
   dangers: [],
   cleared: ['sell', 'theft', 'impostor', 'drain'],
@@ -386,6 +387,10 @@ describe('through the server', () => {
     const door = openGuardDoor({
       guard,
       shortlist: { view: (isHolder) => ({ isHolder }) as never },
+      siren: {
+        view: () => ({ at: 1, read: 2, cases: [] }),
+        find: (token) => (token === ROBBER ? ({ token, victims: 3 } as never) : undefined),
+      },
       perMinute: 150,
       sale: {
         price: 0n,
@@ -648,4 +653,22 @@ test('after the handover a change fails, so that it is not lost in silence', asy
   await guard.close()
   await expect(guard.setQuiet(key, 'in', true)).rejects.toThrow('handed over')
   expect(readFileSync(join(folder, 'night-watch.json'), 'utf8')).toBe(before)
+})
+
+test('when a token robs somebody, its holders hear it at once, and others only if they want to', async () => {
+  const { guard, sent } = open(),
+    holder = await person(),
+    other = await person(),
+    robber = await token(holder.owner),
+    found = { token: robber, name: 'ABC', thief: ROBBER }
+  await signIn(guard, holder)
+  const key = await signIn(guard, other)
+  await guard.warnOfTheft(found)
+  expect(sent).toHaveLength(1)
+  expect(sent[0]).toMatchObject({ path: `/bite-first/${robber}` })
+  expect(sent[0]!.text).toMatch(/^Somebody was just robbed\. .* and you hold ABC too\./)
+  expect(await guard.setSirens(key, true)).toMatchObject({ sirens: true })
+  await guard.warnOfTheft(found)
+  expect(sent).toHaveLength(3)
+  expect(sent.filter(({ text }) => text.includes('You don’t hold it.'))).toHaveLength(1)
 })

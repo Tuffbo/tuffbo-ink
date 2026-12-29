@@ -1456,3 +1456,126 @@
     padding-block: clamp(3rem, 5vw, 5rem);
   }
 }
+.siren {
+  margin-top: clamp(3.5rem, 7vw, 6rem);
+  /* The ground of its painting. */
+  background: #28125a;
+}
+.siren .in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem 3.5rem;
+  align-items: center;
+  padding-block: 3rem 0;
+}
+.siren .in > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 1.2rem;
+}
+.siren img {
+  display: block;
+  border-radius: 1.2rem;
+  width: 100%;
+  height: auto;
+}
+.siren h2 {
+  text-wrap: balance;
+  font-size: clamp(1.9rem, 3.5vw, 3.1rem);
+}
+.siren p {
+  max-width: 54ch;
+}
+.robbed {
+  width: 100%;
+  margin: 0.6rem 0;
+}
+.robbed > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(0.95rem, 2.6vw, 1.3rem), 1fr));
+  gap: 0.35rem;
+  max-width: 36rem;
+}
+.robbed i {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--coral);
+  animation: robbed 0.5s calc(1.2s + var(--turn) * 45ms) both;
+}
+.robbed .early {
+  background: var(--amber);
+}
+/* The first one is broken, like the lamp in the painting. */
+.robbed i.one {
+  background: none;
+  border: 0.22rem dashed var(--lilac);
+  animation: none;
+}
+.robbed figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.6rem;
+  margin-top: 0.9rem;
+  font-size: 0.95rem;
+}
+.robbed figcaption span::before {
+  content: '';
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--coral);
+}
+.robbed figcaption .one::before {
+  box-sizing: border-box;
+  border: 0.15rem dashed var(--lilac);
+  background: none;
+}
+@keyframes robbed {
+  from {
+    background: rgb(183 166 206 / 0.35);
+  }
+}
+.heard {
+  color: var(--dusk);
+}
+.theft {
+  margin-top: 1rem;
+  padding: 1.2rem 1.4rem 1.4rem;
+  border-radius: 1.2rem;
+  background: #35133f;
+}
+.theft h4 {
+  margin: 0 0 0.6rem;
+  font: 700 1.5rem/1.1 var(--name);
+}
+.theft h4 small {
+  margin-left: 0.5rem;
+  color: var(--dusk);
+  font: 400 1rem var(--text);
+}
+.theft dl {
+  display: grid;
+  gap: 0.2rem;
+  margin: 1rem 0;
+}
+.theft dt {
+  color: var(--dusk);
+}
+.theft dd {
+  margin: 0 0 0.5rem;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 860px) {
+  .siren .in {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    padding-block: clamp(3rem, 5vw, 5rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .robbed i {
+    animation: none;
+  }
+}
