@@ -4,7 +4,7 @@
 
 # Tuffbo
 
-Eight tools for people who use [Ink](https://inkonchain.com). They help you get paid, check a token before you buy it, and keep your wallet out of other people’s business.
+Nine tools for people who use [Ink](https://inkonchain.com). They help you get paid, check a token before you buy it, and keep your wallet out of other people’s business.
 
 Use them at **[tuffbo.com](https://tuffbo.com)**. News is on [X](https://x.com/tuffboAI).
 
@@ -20,6 +20,7 @@ Use them at **[tuffbo.com](https://tuffbo.com)**. News is on [X](https://x.com/t
 | **One-Time Address**  | A new address for everyone who pays you.                                                  |
 | **Smell the Address** | Spots an address that only looks like the one you know.                                   |
 | **Let Go**            | Takes back token permissions you forgot about.                                            |
+| **Night Watch**       | Watches the tokens in your wallet and warns you when one turns bad. For $TUFF holders.    |
 
 The [docs](https://tuffbo.com/docs) show each one step by step.
 
@@ -31,7 +32,9 @@ Our token lives on Ink at this address:
 0x5B2b5fF510b7A72aCB8ecDdB5037D9Fcbb0DDe08
 ```
 
-If the address is different, it isn’t ours. You don’t need the token to use any of the tools, and its price can drop to zero. More on [the token page](https://tuffbo.com/docs/token).
+If the address is different, it isn’t ours. Its price can drop to zero.
+
+A wallet with 100,000 $TUFF can turn on Night Watch and gets a key for 100 token checks a day, for a bot or an AI agent. With 500,000, Night Watch looks after five more wallets. The other eight tools are open to everyone. More on [the token page](https://tuffbo.com/docs/token).
 
 ## Good to know
 

@@ -331,11 +331,73 @@ export const DOCS: Topic[] = [
       ],
     },
   ]),
+  guide('watch', 'Let us watch your wallet', 'For wallets that hold at least 100,000 $TUFF.', [
+    {
+      title: 'Start it',
+      steps: [
+        'Open Night Watch and connect the wallet that holds your $TUFF.',
+        'Press "Start watching" and sign the text in your wallet app. It’s not a transaction and costs nothing.',
+        'Press "Turn on notifications" and allow them when your browser asks.',
+        'Wait a few minutes for the first look. You can close the page.',
+      ],
+    },
+    {
+      title: 'On your phone',
+      steps: [
+        'Many wallet apps can’t show notifications. Open Night Watch in the wallet app, start it, and press "Make a code".',
+        'Open tuffbo.com in your normal browser. On an iPhone, use Safari, tap Share, choose "Add to Home Screen", and open Tuffbo from there.',
+        'Enter the code on the Night Watch page and press "Connect this one". Then turn on notifications.',
+      ],
+    },
+    {
+      title: 'What it can and can’t do',
+      list: [
+        [
+          'How often',
+          'We go through all wallets every few minutes. When many people use it, a round takes longer.',
+        ],
+        [
+          'Which tokens',
+          'Tokens that came in during the last 30 days, and everything after that. You can add older ones by hand.',
+        ],
+        [
+          'What it misses',
+          'NFTs, other chains, and tricks we don’t know yet. A fast scam can also be over before our next look.',
+        ],
+        [
+          'When it’s quiet',
+          'If our server or the notification service of your browser is down, no warning comes. Quiet doesn’t mean everything is fine.',
+        ],
+        [
+          'What it can’t touch',
+          'Your money. We only read what’s public on Ink, so you have to sell or take back a permission yourself.',
+        ],
+      ],
+    },
+    {
+      title: 'Watch more wallets',
+      text: ['With 500,000 $TUFF in your wallet, you can add up to five others. You only paste the address.'],
+    },
+    {
+      title: 'A key for your bot',
+      steps: [
+        'Press "Make a key" and copy it. We show it once.',
+        'Send the key along as "Authorization: Bearer YOUR_KEY" to https://tuffbo.com/api/token?address= with the token address at the end.',
+        'You get the result of Bite First as JSON. The key is good for 100 checks a day.',
+      ],
+    },
+    {
+      title: 'If you sell your $TUFF',
+      text: [
+        'Night Watch pauses when the wallet holds less than 100,000 $TUFF, and it tells you. Buy enough back and it carries on.',
+      ],
+    },
+  ]),
   {
     id: 'token',
     group: 'Start here',
     title: 'About $TUFF',
-    line: 'Our token is live on Ink. Here’s the address, and what we can tell you today.',
+    line: 'Our token is live on Ink. Here’s the address, and what holding it gets you.',
     parts: [
       {
         title: 'The address',
@@ -343,13 +405,15 @@ export const DOCS: Topic[] = [
         address: true,
       },
       {
-        title: 'What we know so far',
+        title: 'What you get for holding it',
         list: [
-          ['Now', 'All eight tools are open to everyone. You don’t need a token for any of them.'],
           [
-            'For holders',
-            'We’re still working out what you get for holding it. Once that’s settled, we’ll write it here.',
+            'Hold 100,000',
+            'Night Watch tests the tokens in your wallet all day and night and warns you when one turns bad.',
           ],
+          ['Also 100,000', 'A key for your own bot or AI agent, with 100 token checks a day.'],
+          ['Hold 500,000', 'Night Watch looks after up to five more wallets.'],
+          ['Not needed', 'The other eight tools are open to everyone.'],
           ['Always', 'You’ll never need the token to check something.'],
         ],
       },

@@ -172,7 +172,7 @@ export function Home({ mood, open, onLimits }: { mood: Mood; open: OpenTool; onL
               <p>{HOME.pillars[pillar]}</p>
               <ul>
                 {(Object.keys(TOOLS) as ToolId[])
-                  .filter((id) => TOOLS[id].pillar === pillar)
+                  .filter((id) => TOOLS[id].pillar === pillar && id !== 'watch')
                   .map((id) => (
                     <li key={id}>
                       <button type="button" className="poster" data-opener={id} onClick={() => open(id, id)}>
@@ -186,6 +186,13 @@ export function Home({ mood, open, onLimits }: { mood: Mood; open: OpenTool; onL
             </section>
           ))}
         </div>
+        <button type="button" className="night" data-opener="watch" onClick={() => open('watch', 'watch')}>
+          <img src={ART.watch} width={800} height={800} alt="" loading="lazy" />
+          <span>
+            <span className="name">{TOOLS.watch.name}</span> <span className="big">{HOME.night.title}</span>{' '}
+            <span className="line">{HOME.night.text}</span> <span className="go">{HOME.night.button}</span>
+          </span>
+        </button>
       </section>
 
       <section className="coin" aria-labelledby="token">

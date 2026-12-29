@@ -32,6 +32,17 @@ export const LEAVES: Record<ToolId, { to: string; what: string }[]> = {
     { to: NODE, what: 'your wallet address' },
     { to: 'Your wallet app', what: 'the request to take a permission back, only when you press the button' },
   ],
+  watch: [
+    {
+      to: 'Our server',
+      what: 'your wallet address, what it should watch, and where your browser gets notifications. It keeps them, together with the warnings, until you press "Stop and delete"',
+    },
+    {
+      to: 'The notification service of your browser',
+      what: 'the warnings, encrypted so that only your browser can read them',
+    },
+    { to: 'Your wallet app', what: 'a text for your signature. It moves nothing' },
+  ],
   onetime: [
     { to: NODE, what: 'all your one-time addresses together, to look for money in them' },
     {

@@ -700,6 +700,68 @@
   color: var(--lilac);
 }
 
+/* Night Watch: one wide card, in the colour of its painting. */
+.night {
+  display: grid;
+  align-items: center;
+  width: 100%;
+  margin-top: 2.5rem;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 1.6rem;
+  background: #271054;
+  color: var(--lilac);
+  text-align: left;
+  font-weight: 400;
+}
+.night img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.5s var(--out);
+}
+.night:hover {
+  background: #271054;
+}
+.night:hover img,
+.night:focus-visible img {
+  transform: scale(1.04);
+}
+.night > span {
+  display: grid;
+  justify-items: start;
+  gap: 0.9rem;
+  padding: 0.4rem 1.3rem 1.8rem;
+}
+.night .name {
+  font: 700 1.35rem/1.1 var(--name);
+  color: var(--orchid);
+}
+.night .big {
+  text-wrap: balance;
+  font: 700 clamp(1.9rem, 4vw, 3.2rem) / 1.05 var(--name);
+}
+.night .line {
+  max-width: 46ch;
+  font-size: 1.1rem;
+}
+.night .go {
+  padding: 0.8rem 1.4rem;
+  border-radius: 0.9rem;
+  background: var(--orchid);
+  color: var(--night);
+  font-weight: 700;
+}
+@media (min-width: 760px) {
+  .night {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+  .night > span {
+    padding: 2rem 3rem 2rem 1rem;
+  }
+}
+
 /* The token: the ground has the colour of the painting, so that the two melt together. */
 .coin {
   margin-top: clamp(4.5rem, 9vw, 8rem);

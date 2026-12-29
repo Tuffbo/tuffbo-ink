@@ -5,7 +5,7 @@ import type { Secret } from '../src/secrets.ts'
 /** The name is not final. This is its only place in the website, besides the title in index.html. */
 export const PRODUCT_NAME = 'Tuffbo'
 
-export type ToolId = 'pay' | 'dollars' | 'bite' | 'crowd' | 'ghost' | 'onetime' | 'smell' | 'letgo'
+export type ToolId = 'pay' | 'dollars' | 'bite' | 'crowd' | 'ghost' | 'onetime' | 'smell' | 'letgo' | 'watch'
 export type Pillar = 'Payments' | 'Trading' | 'Privacy' | 'Security'
 
 export const TOOLS: Record<ToolId, { name: string; line: string; pillar: Pillar }> = {
@@ -21,6 +21,11 @@ export const TOOLS: Record<ToolId, { name: string; line: string; pillar: Pillar 
   onetime: { name: 'One-Time Address', line: 'A new address for everyone who pays you', pillar: 'Privacy' },
   smell: { name: 'Smell the Address', line: 'Spot an address that only looks right', pillar: 'Security' },
   letgo: { name: 'Let Go', line: 'Take back permissions you forgot about', pillar: 'Security' },
+  watch: {
+    name: 'Night Watch',
+    line: 'We watch your wallet while you sleep. For $TUFF holders',
+    pillar: 'Security',
+  },
 }
 
 export const SITUATIONS: { text: string; problem: string; answer: string; button: string; tool: ToolId }[] = [
@@ -167,12 +172,21 @@ export const EXAMPLES: Record<
       ['Exchange you still use', 'you decide', 'unsure'],
     ],
   },
+  watch: {
+    top: 'While you were asleep',
+    big: '1 token turned bad',
+    rows: [
+      ['Token you bought last week', 'can’t be sold', 'bad'],
+      ['New permission', 'tap to take it back', 'unsure'],
+      ['Your other 6 tokens', 'nothing changed'],
+    ],
+  },
 }
 
 export const HOME = {
   title: 'A bodyguard for your money.',
   lead: 'Crypto has no undo button. Paste a token or an address here, and we’ll check it before you pay.',
-  facts: ['Eight tools, all open', 'No account', 'We never hold your money', 'Built for Ink'],
+  facts: ['Nine tools', 'No account to check something', 'We never hold your money', 'Built for Ink'],
   what: {
     title: 'You usually find out it was a scam after the money is gone.',
     text: 'Tuffbo is for the minute before that. Try a token without buying it, check an address before you send, and see who can still take money out of your wallet. If you’re happy with what you see, buy or pay on the same page.',
@@ -233,7 +247,7 @@ export const HOME = {
     note: 'We made these numbers up to show the idea.',
     button: 'Test a token now',
   },
-  all: 'Eight tools. Use one, or all of them.',
+  all: 'Nine tools. Use one, or all of them.',
   allText: 'They work on their own and they work together. If a check doesn’t go through, we’ll tell you.',
   pillars: {
     Payments: 'Get paid, and send dollars.',
@@ -258,15 +272,24 @@ export const HOME = {
     note: (opens: number) =>
       `In this example it opens at ${opens}. The real number is between 3 and 14, and it stays secret, so that nobody can count back to you.`,
   },
+  night: {
+    title: 'Go to bed. We’ll stay up.',
+    text: 'You checked the token before you bought it. But what if the owner blocks selling next week, at three in the morning? Night Watch tests your tokens around the clock and sends a warning to your phone. It’s for wallets that hold 100,000 $TUFF.',
+    button: 'Put it on duty',
+  },
   token: {
     title: '$TUFF is live on Ink.',
-    text: 'It’s our token, for people who use Tuffbo a lot. Here’s the address, and where it stands.',
+    text: 'Hold it, and we keep watching after you close the page. You don’t spend it or lock it up. It stays in your wallet.',
     rows: [
-      ['Now', 'All eight tools are open to everyone. You don’t need a token for any of them.'],
       [
-        'For holders',
-        'We’re still working out what you get for holding it. Once that’s settled, we’ll write it here.',
+        'Hold 100,000',
+        'Night Watch tests the tokens in your wallet all day and night, and sends you a warning when one turns bad.',
       ],
+      [
+        'Also 100,000',
+        'A key for your own bot or AI agent. It gets 100 token checks a day without paying for each one.',
+      ],
+      ['Hold 500,000', 'Night Watch looks after five more wallets, like your cold wallet or your partner’s.'],
       ['Always', 'You’ll never need the token to check something.'],
     ],
     status:
@@ -780,6 +803,7 @@ export const HOW: { title: string; text: string[] }[] = [
     title: 'Who can see what',
     text: [
       'Our server sees your internet address and when you visit. It keeps no log of either.',
+      'If you turn on Night Watch, our server keeps your wallet address, what it watches, and the warnings. Press "Stop and delete" and all of it is gone.',
       'The public Ink nodes see the addresses and tokens that you check, together with your internet address. A VPN or Tor hides where you are from them.',
       'DexScreener sees which token you check in Bite First.',
       'Your saved addresses never leave your device.',
@@ -893,3 +917,107 @@ export const GHOST = {
   leave: 'Back to my new addresses',
   tradeNote: 'Everything here is bought and sold by your new address. Your own wallet is not asked:',
 }
+
+export const WATCH = {
+  intro:
+    'A token can be fine when you buy it and a trap a week later. Night Watch tests the tokens in your wallet again and again, and tells you when something changes. You need at least 100,000 $TUFF in the wallet.',
+  start: 'Start watching',
+  getTuff: 'Look at $TUFF',
+  asking: 'Asking Night Watch',
+  looking: 'Taking a first look at your wallet. This can take a few minutes, and you can close the page.',
+  quiet: (count: number) =>
+    count === 0
+      ? 'On duty. We found no tokens to test yet.'
+      : `On duty. We’re watching ${count} ${count === 1 ? 'token' : 'tokens'}, and nothing looks wrong right now.`,
+  bad: (count: number) => `${count} ${count === 1 ? 'token looks' : 'tokens look'} bad`,
+  paused:
+    'Paused. This wallet holds less than 100,000 $TUFF, so you get no warnings. It starts again when the wallet holds enough.',
+  get: {
+    title: 'What we tell you about',
+    rows: [
+      ['A token turns bad', 'You can’t sell it anymore, or somebody can take it from you.'],
+      ['The money leaves', 'More than half of the money you’d sell into is gone.'],
+      [
+        'A new permission',
+        'Something may now move your tokens. The warning takes you to the button that stops it.',
+      ],
+    ],
+  },
+  join: {
+    title: 'Already watching in another browser?',
+    label: 'Code from the other browser',
+    button: 'Connect this one',
+    note: 'Many wallet apps can’t show notifications. Start in the wallet app, make a code there, and enter it here.',
+  },
+  notices: {
+    title: 'Notifications',
+    on: 'Warnings pop up on this device, even when tuffbo.com is closed.',
+    off: 'Without notifications, you only see a warning when you open this page.',
+    button: 'Turn on notifications',
+    blocked:
+      'Your browser is blocking notifications from us. Allow them for tuffbo.com in the browser settings, and then press the button again.',
+    unsupported:
+      'This browser can’t show notifications. On an iPhone, open tuffbo.com in Safari, tap Share, and then "Add to Home Screen". Open Tuffbo from there and enter a code. Inside a wallet app, make a code and enter it in your normal browser.',
+    failed: 'That didn’t work. Check your connection and try again.',
+  },
+  warnings: {
+    title: 'Warnings',
+    none: 'None so far.',
+    letGo: 'Take it back',
+    look: 'Test it now',
+  },
+  wallets: {
+    title: 'What we’re watching',
+    empty: 'No tokens to test yet. New ones show up here as they come in.',
+    bad: 'Looks bad',
+    test: 'Test',
+    drop: 'Ignore',
+    remove: 'Stop watching',
+    addToken: 'Watch another token',
+    add: 'Add token',
+    addWallet: 'Watch another wallet',
+    watch: 'Add wallet',
+    addNote: 'Up to five more, if this wallet holds 500,000 $TUFF. You only paste the address.',
+  },
+  browsers: {
+    title: 'Get warnings on your phone too',
+    text: 'Make a code, open Night Watch in the other browser, and enter it there.',
+    button: 'Make a code',
+    once: 'It works once, for ten minutes. Whoever has it can see and change what you see here, so don’t share it.',
+  },
+  api: {
+    title: 'A key for your bot',
+    text: (checks: number) =>
+      `If you run a bot or an AI agent, it can ask us about a token before it buys. This key gives it ${checks} checks a day.`,
+    button: 'Make a key',
+    again: 'Make a new key',
+    replaces: 'A new key replaces the old one.',
+    once: 'Copy it now. We can’t show it again.',
+    copy: 'Copy the key',
+    copied: 'Copied',
+    notCopied: 'Your browser didn’t let us copy it. Mark the key and copy it by hand.',
+  },
+  stop: {
+    title: 'Stop Night Watch',
+    text: 'We delete your wallets, warnings, and key from our server.',
+    button: 'Stop and delete',
+    yes: 'Yes, delete everything',
+    no: 'Keep watching',
+    done: 'Night Watch is off, and we deleted what we had about your wallet.',
+  },
+  problem: {
+    refused: 'You refused the request in your wallet. Nothing was started.',
+    'bad-request': 'That doesn’t look right. Check it and try again.',
+    'too-old':
+      'That took too long. Press the button again, and check that the clock of this device is right.',
+    'not-signed': 'The signature doesn’t fit this wallet. Try again with the wallet that holds your $TUFF.',
+    'too-few': 'This wallet holds less than 100,000 $TUFF.',
+    'too-few-for-more': 'To watch more wallets, this one has to hold at least 500,000 $TUFF.',
+    full: 'Night Watch is full right now. Try again in a few days.',
+    'too-many': 'That’s the limit. Take something off the list first.',
+    'not-a-token': 'There’s no token at this address on Ink.',
+    'signed-out': 'This browser isn’t signed in anymore. Connect your wallet again.',
+    'bad-code': 'This code doesn’t work. It may be older than ten minutes. Make a new one.',
+    'no-answer': 'No answer right now. Try again in a minute.',
+  },
+} as const

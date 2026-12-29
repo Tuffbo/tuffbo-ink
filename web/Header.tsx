@@ -22,7 +22,7 @@ export const MENUS: { name: string; entries: Entry[] }[] = [
       .map((t) => ({
         href: docsPath(t.id),
         name: t.id === 'pay' ? 'Step-by-step guides' : t.title,
-        line: t.id === 'pay' ? 'One guide for each of the eight tools' : t.line,
+        line: t.id === 'pay' ? 'One guide for each of the nine tools' : t.line,
       })),
   },
 ]

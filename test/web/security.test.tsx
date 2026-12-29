@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { act, screen } from '@testing-library/react'
-import type { Address } from 'viem'
+import { getAddress, type Address } from 'viem'
 import { tasteAgain } from '../../src/bite/again.ts'
 import { bite } from '../../src/bite/bite.ts'
 import type { BiteReport, Finding } from '../../src/bite/types.ts'
@@ -175,6 +175,28 @@ test('a failed read is not an empty list', async () => {
   type('Your wallet address', A)
   await click('Look')
   expect(status()).toContain('Can’t be checked')
+})
+test('a warning of Night Watch opens the one permission, also for a contract that nobody knows', async () => {
+  const token = getAddress(`0x${'c1'.repeat(20)}`),
+    spender = getAddress(`0x${'d2'.repeat(20)}`)
+  vi.mocked(readApprovals)
+    .mockReset()
+    .mockResolvedValue({
+      approvals: [right({ token, spender, name: spender, amount: 7n, unlimited: false })],
+      builtIn: [],
+      unread: 0,
+    })
+  await visit(`/let-go/${A}/${token}/${spender}`)
+  const [, owner, tokens, spenders] = vi.mocked(readApprovals).mock.calls[0]!
+  expect(owner).toBe(getAddress(A))
+  expect(tokens).toContain(token)
+  expect(spenders).toContainEqual({ address: spender, name: spender, status: 'active' })
+  visible(/a limited amount of/)
+})
+test('a broken link asks nothing', async () => {
+  vi.mocked(readApprovals).mockReset()
+  await visit(`/let-go/${A}/nonsense`)
+  expect(readApprovals).not.toHaveBeenCalled()
 })
 test('a delegation explains when it is normal', async () => {
   vi.mocked(readKind).mockResolvedValue({ kind: 'delegated', to: B, sent: 2 })

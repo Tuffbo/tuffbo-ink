@@ -1,7 +1,7 @@
-import { useState } from 'react'
-import { formatUnits, getAddress, isAddress, type Address } from 'viem'
+import { useEffect, useState } from 'react'
+import { formatUnits, getAddress, isAddress, isAddressEqual, type Address } from 'viem'
 import { readKind } from '../../src/wallet/address.ts'
-import { readApprovals, type Approval } from '../../src/wallet/approvals.ts'
+import { readApprovals, type Approval, type Spender } from '../../src/wallet/approvals.ts'
 import { revoke } from '../../src/wallet/revoke.ts'
 import { ink, SPENDERS, TOKEN_ADDRESSES, tokenAt } from '../client.ts'
 import { HOME, LETGO } from '../copy.ts'
@@ -17,10 +17,25 @@ type Told = Awaited<ReturnType<typeof revoke>> | 'no-wallet' | 'waiting' | { cho
 /** Has the owner in it, so that a late answer for one wallet never shows up at another. */
 const keyOf = (owner: Address, { token, spender, via }: Approval) => `${owner}:${via}:${token}:${spender}`
 const symbolOf = (token: Address) => tokenAt(token)?.symbol ?? token
-const amountOf = ({ token, amount, unlimited }: Approval) =>
-  unlimited ? 'any amount of' : `up to ${formatUnits(amount, tokenAt(token)?.decimals ?? 18)}`
+const amountOf = ({ token, amount, unlimited }: Approval) => {
+  const known = tokenAt(token)
+  if (unlimited) return 'any amount of'
+  return known ? `up to ${formatUnits(amount, known.decimals)}` : 'a limited amount of'
+}
+/** A warning of Night Watch links to one permission: /let-go/wallet/token/contract. */
+const readLink = (rest: string[]) => {
+  if (rest.length !== 3 || !rest.every((part) => isAddress(part, { strict: false }))) return undefined
+  const [owner, token, spender] = rest.map((part) => getAddress(part)) as [Address, Address, Address]
+  return { owner, token, spender }
+}
 
-export function LetGo({ onMood }: ArmProps) {
+export function LetGo({ rest, onMood }: ArmProps) {
+  const [linked] = useState(() => readLink(rest)),
+    tokens = linked ? [...new Set([...TOKEN_ADDRESSES, linked.token])] : TOKEN_ADDRESSES,
+    isListed = !linked || SPENDERS.some((s) => isAddressEqual(s.address, linked.spender)),
+    spenders: Spender[] = isListed
+      ? SPENDERS
+      : [...SPENDERS, { address: linked.spender, name: linked.spender, status: 'active' }]
   const { busy, result, run } = useLatest<Result>(),
     [told, setTold] = useState<Record<string, Told>>({})
   const look = (text: string) =>
@@ -34,7 +49,7 @@ export function LetGo({ onMood }: ArmProps) {
       const owner = getAddress(text)
       try {
         const [found, kind] = await Promise.all([
-          readApprovals(ink, owner, TOKEN_ADDRESSES, SPENDERS),
+          readApprovals(ink, owner, tokens, spenders),
           readKind(ink, owner).catch(() => null),
         ])
         const delegated = kind?.kind === 'delegated'
@@ -52,6 +67,10 @@ export function LetGo({ onMood }: ArmProps) {
         return { bad: 'Can’t be checked, because Ink did not answer. Try again in a minute.' }
       }
     })
+  useEffect(() => {
+    if (linked) void look(linked.owner)
+    // Only once, when the page opens from the link.
+  }, [])
   const done = result && !('bad' in result) ? result : undefined
   const left = done?.approvals.filter((a) => told[keyOf(done.owner, a)] !== 'revoked') ?? []
   const letGo = async (approval: Approval, app?: WalletApp) => {
@@ -66,7 +85,7 @@ export function LetGo({ onMood }: ArmProps) {
   return (
     <>
       <p>{LETGO.intro}</p>
-      <Ask label="Your wallet address" button="Look" busy={busy} onAsk={look} />
+      <Ask label="Your wallet address" button="Look" initial={linked?.owner} busy={busy} onAsk={look} />
       <Verdict
         {...(done && {
           tone: left.some((a) => a.status !== 'active') ? 'danger' : done.unread > 0 ? 'unsure' : 'plain',

@@ -1,0 +1,33 @@
+import spenderList from '../../data/ink-spenders.json' with { type: 'json' }
+import tokenList from '../../data/ink-tokens.json' with { type: 'json' }
+import type { Address } from 'viem'
+import { logsClient } from '../bite/pools.ts'
+import { openGuard } from '../guard/guard.ts'
+import { openPusher } from '../guard/push.ts'
+import { inkClient } from '../ink.ts'
+import type { Spender } from '../wallet/approvals.ts'
+import { openGuardDoor } from './guardDoor.ts'
+import type { Till } from './paid.ts'
+import { tokenSale } from './shop.ts'
+
+/** Opens Night Watch when it has a key for messages and a folder for its list. No message repeats the key. */
+export function guardFrom(
+  { PUSH_KEY, GUARD_FOLDER }: { PUSH_KEY?: string | undefined; GUARD_FOLDER?: string | undefined },
+  origin: string | undefined,
+  trustProxy = false,
+): Till | undefined {
+  if (!PUSH_KEY || !GUARD_FOLDER) return undefined
+  if (!origin) throw new Error('ORIGIN must be set, because the services for messages ask who sends them.')
+  // It has its own queue, so that a long round does not slow down the visitors.
+  const client = inkClient()
+  const guard = openGuard({
+    client,
+    logs: logsClient(),
+    pusher: openPusher(PUSH_KEY, origin),
+    folder: GUARD_FOLDER,
+    spenders: spenderList as Spender[],
+    trusted: tokenList.tokens.map((token) => token.address as Address),
+  })
+  guard.start()
+  return openGuardDoor({ guard, sale: tokenSale(inkClient()), trustProxy })
+}

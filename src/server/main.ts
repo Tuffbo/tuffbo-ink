@@ -5,6 +5,7 @@ import { extname, join, sep } from 'node:path'
 import { brotliCompressSync, gzipSync } from 'node:zlib'
 import { keepRailgun, type GhostFiles } from './railgunKeeper.ts'
 import type { Till } from './paid.ts'
+import { guardFrom } from './guardFrom.ts'
 import { servicesFrom } from './shop.ts'
 import { isPage } from '../pages.ts'
 
@@ -15,6 +16,7 @@ const TYPES: Record<string, string> = {
   '.json': 'application/json',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.webmanifest': 'application/manifest+json',
   '.webp': 'image/webp',
   '.woff2': 'font/woff2',
   '.wasm': 'application/wasm',
@@ -92,9 +94,10 @@ type ServerOptions = {
   ghost?: GhostFiles
   /** Sells checks to programs. */ shop?: Till
   /** Carries payments of others. */ courier?: Till
+  /** Night Watch, and the checks for programs of holders. */ guard?: Till
 }
 
-/** Serves the page. Writes no log and nothing to the disk. */
+/** Serves the page. Writes no log. Only Night Watch keeps something on the disk. */
 export async function startServer({
   port,
   host = '127.0.0.1',
@@ -103,6 +106,7 @@ export async function startServer({
   ghost,
   shop,
   courier,
+  guard,
 }: ServerOptions): Promise<{ port: number; close(): Promise<void> }> {
   const files = readFiles(dist)
   const always = securityHeaders()
@@ -117,12 +121,22 @@ export async function startServer({
     }
     return body
   }
+  const closed: Till = async (_req, res, headers = {}) => {
+    res
+      .writeHead(503, { ...headers, 'content-type': 'application/json', 'cache-control': 'no-store' })
+      .end('{"open":false,"problem":"no-answer"}')
+    return true
+  }
   const server = createServer((req, res) => {
-    const service = /^\/api(?:[/?]|$)/.test(req.url!)
-      ? shop
-      : /^\/pay(?:\?|$)/.test(req.url!)
-        ? courier
-        : undefined
+    const isApi = /^\/api(?:[/?]|$)/.test(req.url!)
+    const isForHolders = /^\/guard(?:\?|$)/.test(req.url!) || (isApi && req.headers.authorization)
+    const service = isForHolders
+      ? (guard ?? closed)
+      : isApi
+        ? shop
+        : /^\/pay(?:\?|$)/.test(req.url!)
+          ? courier
+          : undefined
     if (service) {
       return void service(req, res, always).then(
         (done) => {
@@ -201,8 +215,19 @@ export async function startServer({
 }
 
 if (import.meta.main) {
-  const { PORT = '8787', HOST, ORIGIN, TRUST_PROXY, TRADING, PAY_KEY, PAY_TO } = process.env
+  const {
+    PORT = '8787',
+    HOST,
+    ORIGIN,
+    TRUST_PROXY,
+    TRADING,
+    PAY_KEY,
+    PAY_TO,
+    PUSH_KEY,
+    GUARD_FOLDER,
+  } = process.env
   const services = servicesFrom({ PAY_KEY, PAY_TO }, ORIGIN, TRUST_PROXY === '1')
+  const guard = guardFrom({ PUSH_KEY, GUARD_FOLDER }, ORIGIN, TRUST_PROXY === '1')
   const { port } = await startServer({
     port: Number(PORT),
     ghost: keepRailgun(),
@@ -210,8 +235,9 @@ if (import.meta.main) {
     ...(HOST && { host: HOST }),
     ...(TRADING && { trading: TRADING }),
     ...services,
+    ...(guard && { guard }),
   })
   console.log(
-    `Listening on port ${port}. Trading is ${TRADING === 'on' ? 'on' : 'off'}. Pay Link is ${services.courier ? 'open' : 'closed'}. The paid checks are ${services.shop ? 'open' : 'closed'}.`,
+    `Listening on port ${port}. Trading is ${TRADING === 'on' ? 'on' : 'off'}. Pay Link is ${services.courier ? 'open' : 'closed'}. The paid checks are ${services.shop ? 'open' : 'closed'}. Night Watch is ${guard ? 'open' : 'closed'}.`,
   )
 }

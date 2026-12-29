@@ -7,6 +7,7 @@ import letgo from './art/letgo.webp'
 import onetime from './art/onetime.webp'
 import pay from './art/pay.webp'
 import smell from './art/smell.webp'
+import watch from './art/watch.webp'
 
 /** One painting for each tool, in the style of the robot. */
-export const ART: Record<ToolId, string> = { bite, crowd, dollars, ghost, letgo, onetime, pay, smell }
+export const ART: Record<ToolId, string> = { bite, crowd, dollars, ghost, letgo, onetime, pay, smell, watch }

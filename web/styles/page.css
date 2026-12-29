@@ -729,3 +729,20 @@ mark {
     transform: translateX(-1.5rem) scale(0.6);
   }
 }
+.watched {
+  margin-top: 1.2rem;
+}
+.secret {
+  max-width: 100%;
+  margin-top: 0.8rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  font-family: ui-monospace, Consolas, monospace;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+pre.secret {
+  overflow-x: auto;
+  white-space: pre;
+}
