@@ -796,6 +796,7 @@ export const HOW: { title: string; text: string[] }[] = [
 ]
 export const FOOTER = 'Not affiliated with Kraken or Ink.'
 export const X_ACCOUNT = { name: '@tuffboAI', href: 'https://x.com/tuffboAI' }
+export const CODE = 'https://github.com/Tuffbo/tuffbo-ink'
 
 export const GHOST = {
   intro:

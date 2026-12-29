@@ -15,6 +15,20 @@
   min-height: 2.75rem;
   padding: 0.3rem 1.1rem;
 }
+.elsewhere {
+  display: flex;
+}
+.elsewhere a {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.7rem;
+  color: inherit;
+}
+.elsewhere a:hover {
+  background: var(--shade);
+}
 .menu {
   position: relative;
 }
@@ -1147,6 +1161,11 @@
     margin-top: 3.5rem;
   }
 }
+@media (min-width: 980px) and (max-width: 1099px) {
+  .menu > button {
+    padding-inline: 0.55rem;
+  }
+}
 @media (max-width: 979px) {
   .unfold {
     display: flex;
@@ -1159,8 +1178,17 @@
     flex-wrap: wrap;
     gap: 0.5rem;
   }
+  /* The menu button keeps the corner, and an open menu goes below everything. */
+  .elsewhere {
+    margin-left: auto;
+  }
+  .unfold {
+    order: 1;
+    margin-left: 0;
+  }
   .unfolded nav {
     display: block;
+    order: 2;
     flex-basis: 100%;
     max-height: calc(100svh - 4.5rem);
     overflow-y: auto;
@@ -1179,6 +1207,18 @@
     width: auto;
     margin: 0 0 0.75rem;
     box-shadow: none;
+  }
+}
+@media (max-width: 359px) {
+  .bar .top,
+  .brand {
+    gap: 0.25rem;
+  }
+  .elsewhere a {
+    width: 2.25rem;
+  }
+  .unfold {
+    padding-inline: 0.7rem;
   }
 }
 @media (max-width: 859px) {
