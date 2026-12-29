@@ -22,7 +22,7 @@ import { docsPath, readRoute, toolPath, type Route } from './route.ts'
 
 type Screen = ComponentType<ArmProps>
 
-/** Every tool is a file of its own, so that the first page does not wait for nine tools. */
+/** Every tool is a file of its own, so that the first page does not wait for ten tools. */
 const LOAD: Record<ToolId, () => Promise<{ default: Screen }>> = {
   pay: async () => ({ default: (await import('./arms/Pay.tsx')).Pay }),
   dollars: async () => ({ default: (await import('./arms/Dollars.tsx')).Dollars }),
@@ -33,6 +33,7 @@ const LOAD: Record<ToolId, () => Promise<{ default: Screen }>> = {
   smell: async () => ({ default: (await import('./arms/Smell.tsx')).Smell }),
   letgo: async () => ({ default: (await import('./arms/LetGo.tsx')).LetGo }),
   watch: async () => ({ default: (await import('./arms/Watch.tsx')).Watch }),
+  shortlist: async () => ({ default: (await import('./arms/Shortlist.tsx')).Shortlist }),
 }
 const RELOADED = 'tuffbo.reloaded'
 const NotLoaded: Screen = () => (

@@ -129,7 +129,8 @@ export async function startServer({
   }
   const server = createServer((req, res) => {
     const isApi = /^\/api(?:[/?]|$)/.test(req.url!)
-    const isForHolders = /^\/guard(?:\?|$)/.test(req.url!) || (isApi && req.headers.authorization)
+    const isForHolders =
+      /^\/(?:guard|api\/shortlist)(?:\?|$)/.test(req.url!) || (isApi && req.headers.authorization)
     const service = isForHolders
       ? (guard ?? closed)
       : isApi

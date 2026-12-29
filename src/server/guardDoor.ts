@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { API_CHECKS_A_DAY } from '../ourToken.ts'
 import type { Guard } from '../guard/guard.ts'
+import type { Shortlist } from '../shortlist/list.ts'
 import { readSubscription } from '../guard/push.ts'
 import type { Sale, Till } from './paid.ts'
 import { visitorOf } from './visitor.ts'
@@ -33,12 +34,14 @@ async function readJson(req: IncomingMessage): Promise<Record<string, unknown> |
 export function openGuardDoor({
   guard,
   sale,
+  shortlist,
   trustProxy = false,
   perMinute = 30,
   mostChecks = 4,
 }: {
   guard: Guard
   sale: Sale
+  shortlist: Pick<Shortlist, 'view'>
   trustProxy?: boolean
   perMinute?: number
   mostChecks?: number
@@ -81,6 +84,10 @@ export function openGuardDoor({
         return guard.setToken(key, text('address'), isOn)
       case 'quiet':
         return guard.setQuiet(key, text('topic'), isOn)
+      case 'pings':
+        return guard.setPings(key, isOn)
+      case 'shortlist':
+        return shortlist.view(guard.isHolder(key))
       case 'wallet':
         return guard.setWallet(key, text('address'), isOn)
       case 'api-key':
@@ -107,8 +114,18 @@ export function openGuardDoor({
     }
     const visitor = visitorOf(req, trustProxy)
 
+    const apiKey = /^Bearer ([\w-]{43})$/.exec(req.headers.authorization ?? '')?.[1]
+
+    if (url.pathname === '/api/shortlist') {
+      if (req.method !== 'GET' && req.method !== 'HEAD')
+        return say(405, { error: 'Use GET.' }, { allow: 'GET, HEAD' })
+      if (isTooOften(visitor)) return say(429, { error: 'Too many requests.' }, { 'retry-after': '60' })
+      const allowed = apiKey ? await guard.checkApiKey(apiKey) : 'no-key'
+      if (allowed === 'unknown' || allowed === 'too-few')
+        return say(REFUSED[allowed][0], { error: REFUSED[allowed][1] })
+      return say(200, shortlist.view(allowed === 'ok'))
+    }
     if (url.pathname === '/api/token') {
-      const apiKey = /^Bearer ([\w-]{43})$/.exec(req.headers.authorization ?? '')?.[1]
       if (!apiKey) return false
       if (req.method !== 'GET') return say(405, { error: 'Use GET.' }, { allow: 'GET' })
       if (isTooOften(visitor)) return say(429, { error: 'Too many requests.' }, { 'retry-after': '60' })

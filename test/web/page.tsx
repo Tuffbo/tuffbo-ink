@@ -2,6 +2,8 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { App, loadTools } from '../../web/App.tsx'
 
 beforeAll(loadTools)
+// No test may reach for a real server. A test that needs an answer brings its own.
+beforeEach(() => void vi.stubGlobal('fetch', async () => new Response('{}', { status: 503 })))
 afterEach(() => {
   cleanup()
   localStorage.clear()

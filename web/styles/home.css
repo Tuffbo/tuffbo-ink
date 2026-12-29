@@ -1379,3 +1379,80 @@
     --s: min(100vw, 62svh);
   }
 }
+
+/* The Shortlist: what is left of today's new tokens. */
+.sift {
+  margin-top: clamp(3.5rem, 7vw, 6rem);
+  /* The ground of its painting. */
+  background: #2d1958;
+}
+.sift .in {
+  display: grid;
+  gap: 1.5rem 3.5rem;
+  align-items: center;
+  padding-block: 0 3rem;
+}
+.sift img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sift .in > div {
+  display: grid;
+  justify-items: start;
+  gap: 1.2rem;
+}
+.sift h2 {
+  text-wrap: balance;
+  font-size: clamp(1.9rem, 3.5vw, 3.1rem);
+}
+.sift p {
+  max-width: 54ch;
+}
+.funnel {
+  display: grid;
+  gap: 0.9rem;
+  width: 100%;
+  margin-block: 1.4rem;
+  padding: 0;
+  list-style: none;
+}
+.funnel li {
+  display: grid;
+  grid-template-columns: 5.2rem 1fr;
+  align-items: baseline;
+  gap: 0.3rem 1rem;
+}
+.funnel b {
+  font: 700 1.7rem/1 var(--name);
+  text-align: right;
+}
+.funnel i {
+  grid-column: 1 / -1;
+  display: block;
+  min-width: 4px;
+  height: 0.7rem;
+  border-radius: 0.2rem;
+  background: var(--dusk);
+}
+.funnel .passed b {
+  color: var(--orchid);
+}
+.funnel .passed i {
+  background: var(--orchid);
+}
+.early {
+  margin-top: 1.6rem;
+  padding: 1.2rem 1.4rem 1.4rem;
+  border-radius: 1.2rem;
+  background: #271054;
+}
+.early h3 {
+  margin-top: 0;
+}
+@media (min-width: 860px) {
+  .sift .in {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    padding-block: clamp(3rem, 5vw, 5rem);
+  }
+}

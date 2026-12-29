@@ -331,6 +331,44 @@ export const DOCS: Topic[] = [
       ],
     },
   ]),
+  guide(
+    'shortlist',
+    'Find new tokens that passed',
+    'What the Shortlist shows, and how to see it an hour earlier.',
+    [
+      {
+        title: 'Read the list',
+        steps: [
+          'Open the Shortlist. You don’t need a wallet.',
+          'Look at the money in the pool first. A small pool means that a large sale brings much less.',
+          'Press "Test it again" before you buy. A token can change after it passed.',
+          'Press "Check the buyers" to see if real people bought it.',
+        ],
+      },
+      {
+        title: 'See it an hour earlier',
+        steps: [
+          'Open Night Watch with a wallet that holds at least 100,000 $TUFF and press "Start watching".',
+          'Go back to the Shortlist in the same browser. New tokens now show up as soon as they pass.',
+          'Turn on "Ping me when a new token passes" to get a notification.',
+        ],
+      },
+      {
+        title: 'How a token gets on it',
+        text: [
+          'It started trading on Ink in the last 24 hours, and its pool holds at least $1,000 that isn’t the token itself. We could sell it in a simulation, and we found no way to take it from your wallet or to empty its pool.',
+          'We test every token on the list again about every ten minutes. If two tests in a row find a danger, it goes to "Caught today", and everyone sees that right away.',
+          'We leave $TUFF off the list, because we can’t be a fair judge of our own token.',
+        ],
+      },
+      {
+        title: 'For your own program',
+        text: [
+          'GET https://tuffbo.com/api/shortlist answers with the same list. With the key from your Night Watch page in the header "Authorization: Bearer", it comes without the one-hour wait.',
+        ],
+      },
+    ],
+  ),
   guide('watch', 'Let us watch your wallet', 'For wallets that hold at least 100,000 $TUFF.', [
     {
       title: 'Start it',
@@ -429,8 +467,12 @@ export const DOCS: Topic[] = [
         title: 'What you get for holding it',
         list: [
           [
-            'Hold 100,000',
-            'Night Watch tests the tokens in your wallet all day and night and warns you when one turns bad.',
+            'One hour ahead',
+            'From 100,000. The Shortlist shows you new tokens as soon as they pass our tests, and can ping your phone. Everyone else sees them an hour later.',
+          ],
+          [
+            'Night Watch',
+            'Also from 100,000. We test the tokens in your wallet all day and night and warn you when one turns bad.',
           ],
           [
             'Alarms',
@@ -438,7 +480,7 @@ export const DOCS: Topic[] = [
           ],
           ['Bot key', 'Also from 100,000. Your own bot or AI agent gets 100 token checks a day.'],
           ['Hold 500,000', 'Night Watch looks after up to five more wallets.'],
-          ['Not needed', 'The other eight tools are open to everyone.'],
+          ['Not needed', 'All other tools are open to everyone, without a wait.'],
           ['Always', 'You’ll never need the token to check something.'],
         ],
       },

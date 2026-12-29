@@ -43,6 +43,12 @@ export const LEAVES: Record<ToolId, { to: string; what: string }[]> = {
     },
     { to: 'Your wallet app', what: 'a text for your signature. It moves nothing' },
   ],
+  shortlist: [
+    {
+      to: 'Our server',
+      what: 'that you opened the list. If you turned on Night Watch in this browser, also its key, to see if you hold enough $TUFF',
+    },
+  ],
   onetime: [
     { to: NODE, what: 'all your one-time addresses together, to look for money in them' },
     {

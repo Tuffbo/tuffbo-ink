@@ -22,7 +22,7 @@ test('the first screen names every pillar and every tool', async () => {
   for (const pillar of ['Payments', 'Trading', 'Privacy', 'Security'])
     expect(screen.getByRole('heading', { name: pillar })).toBeTruthy()
   for (const { name } of Object.values(TOOLS))
-    expect(screen.getByRole('button', { name: new RegExp(`^${name}`) })).toBeTruthy()
+    expect(screen.getByRole('button', { name: new RegExp(`^(?:Open the )?${name}`) })).toBeTruthy()
 })
 test('a sheet takes the focus and gives it back to the button that opened it', async () => {
   await visit('')

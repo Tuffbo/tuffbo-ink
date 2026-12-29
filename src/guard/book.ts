@@ -29,6 +29,8 @@ export type Account = {
   devices: { key: string; push?: Subscription }[]
   /** Fingerprint of the key for programs. */
   api?: string
+  /** The owner wants a message when a token gets on the Shortlist. */
+  pings?: true
   /** News that the owner does not want. */
   quiet?: Topic[]
   /** The newest first. */

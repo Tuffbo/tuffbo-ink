@@ -20,6 +20,15 @@ export const aboutToken = (name: string, { dangers, fell }: News): string[] => [
     : []),
 ]
 
+/** One message for all tokens that got on the Shortlist together. */
+export function aboutPassed(passed: { name: string; usd: number }[]): string {
+  const [first] = passed
+  if (passed.length === 1)
+    return `${first!.name} just passed our tests. There’s ${dollars(first!.usd)} of real money in its pool. New tokens can still go to zero.`
+  const names = passed.slice(0, 5).map(({ name }) => name)
+  return `${passed.length} new tokens just passed our tests: ${names.join(', ')}${passed.length > 5 ? ' and more' : ''}. New tokens can still go to zero.`
+}
+
 export type Taker = 'wallet' | 'contract' | { name: string; status: 'hacked' | 'closed' }
 export function aboutRight(name: string, taker: Taker): string {
   const who =

@@ -21,6 +21,7 @@ import { openGuard, type Guard, type GuardState } from '../src/guard/guard.ts'
 import type { Look } from '../src/guard/look.ts'
 import { guardMessage } from '../src/guard/message.ts'
 import type { Notice, Pusher, Subscription } from '../src/guard/push.ts'
+import { aboutPassed } from '../src/guard/words.ts'
 import { HOLD, OUR_TOKEN } from '../src/ourToken.ts'
 import { openGuardDoor } from '../src/server/guardDoor.ts'
 import { DOLLARS } from '../src/pay/dollars.ts'
@@ -384,6 +385,7 @@ describe('through the server', () => {
     guard = open().guard
     const door = openGuardDoor({
       guard,
+      shortlist: { view: (isHolder) => ({ isHolder }) as never },
       perMinute: 150,
       sale: {
         price: 0n,
@@ -439,6 +441,26 @@ describe('through the server', () => {
     expect((await post({ do: 'leave', key })).body).toEqual({ deleted: true })
     expect((await post({ do: 'state', key })).body).toEqual({ problem: 'signed-out' })
     expect(await check(apiKey)).toBe(401)
+  })
+  test('only holders see the Shortlist early, in the browser and in their programs', async () => {
+    const who = await person(),
+      key = (await post({ do: 'connect', ...(await who.sign()) })).body['key'] as string,
+      apiKey = (await post({ do: 'api-key', key })).body['apiKey'] as string
+    const ask = async (secret?: string) => {
+      const res = await fetch(`${base}/api/shortlist`, {
+        headers: secret ? { authorization: `Bearer ${secret}` } : {},
+      })
+      return [res.status, ((await res.json()) as { isHolder?: boolean }).isHolder]
+    }
+    expect((await post({ do: 'shortlist', key })).body).toEqual({ isHolder: true })
+    expect((await post({ do: 'shortlist', key: 'x' })).body).toEqual({ isHolder: false })
+    expect(await ask()).toEqual([200, false])
+    expect(await ask(apiKey)).toEqual([200, true])
+    expect(await ask('a'.repeat(43))).toEqual([401, undefined])
+    await giveTuff(who.owner, 0n)
+    expect(await ask(apiKey)).toEqual([403, undefined])
+    await guard.round()
+    expect((await post({ do: 'shortlist', key })).body).toEqual({ isHolder: false })
   })
   test('strange requests change nothing', async () => {
     expect((await post({ do: 'state' }, 'text/plain')).status).toBe(415)
@@ -588,4 +610,33 @@ test('system contracts that share many zeros are no traps', async () => {
   await guard.round()
   expect(sent).toHaveLength(1)
   expect(sent[0]!.text).toContain('left this wallet to 2 addresses')
+})
+
+test('a ping about the Shortlist goes only to holders who asked for it', async () => {
+  const { guard, sent } = open(),
+    who = await person(),
+    key = await signIn(guard, who)
+  await signIn(guard, await person())
+  const notice = { text: 'ABC just passed our tests.', path: '/shortlist' }
+  await guard.ping(notice)
+  expect(sent).toEqual([])
+  expect(await guard.setPings(key, true)).toMatchObject({ pings: true })
+  await guard.ping(notice)
+  expect(sent).toEqual([notice])
+  await giveTuff(who.owner, 0n)
+  await guard.round()
+  sent.length = 0
+  await guard.ping(notice)
+  expect(sent).toEqual([])
+  expect(await guard.setPings(key, false)).toMatchObject({ pings: false })
+})
+
+test('the ping says how much real money there is, and that new tokens can go to zero', () => {
+  expect(aboutPassed([{ name: 'ABC', usd: 5_210.4 }])).toBe(
+    'ABC just passed our tests. There’s $5,210 of real money in its pool. New tokens can still go to zero.',
+  )
+  const six = Array.from({ length: 6 }, (_, i) => ({ name: `T${i}`, usd: 1 }))
+  expect(aboutPassed(six)).toBe(
+    '6 new tokens just passed our tests: T0, T1, T2, T3, T4 and more. New tokens can still go to zero.',
+  )
 })

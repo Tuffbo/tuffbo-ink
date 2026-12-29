@@ -5,7 +5,8 @@ import type { Secret } from '../src/secrets.ts'
 /** The name is not final. This is its only place in the website, besides the title in index.html. */
 export const PRODUCT_NAME = 'Tuffbo'
 
-export type ToolId = 'pay' | 'dollars' | 'bite' | 'crowd' | 'ghost' | 'onetime' | 'smell' | 'letgo' | 'watch'
+export type ToolId =
+  'pay' | 'dollars' | 'bite' | 'crowd' | 'ghost' | 'onetime' | 'smell' | 'letgo' | 'watch' | 'shortlist'
 export type Pillar = 'Payments' | 'Trading' | 'Privacy' | 'Security'
 
 export const TOOLS: Record<ToolId, { name: string; line: string; pillar: Pillar }> = {
@@ -21,6 +22,11 @@ export const TOOLS: Record<ToolId, { name: string; line: string; pillar: Pillar 
   onetime: { name: 'One-Time Address', line: 'A new address for everyone who pays you', pillar: 'Privacy' },
   smell: { name: 'Smell the Address', line: 'Spot an address that only looks right', pillar: 'Security' },
   letgo: { name: 'Let Go', line: 'Take back permissions you forgot about', pillar: 'Security' },
+  shortlist: {
+    name: 'Shortlist',
+    line: 'New tokens on Ink that passed our tests today',
+    pillar: 'Trading',
+  },
   watch: {
     name: 'Night Watch',
     line: 'We watch your wallet while you sleep. For $TUFF holders',
@@ -181,12 +187,21 @@ export const EXAMPLES: Record<
       ['Your other 6 tokens', 'nothing changed'],
     ],
   },
+  shortlist: {
+    top: 'New in the last 24 hours',
+    big: '2 passed',
+    rows: [
+      ['CAT, $6,200 in the pool', 'passed 4 min ago'],
+      ['FROG, $3,900 on display', 'less than $1 in it', 'gone'],
+      ['MOON, people trade it a lot', 'can’t be sold', 'bad'],
+    ],
+  },
 }
 
 export const HOME = {
   title: 'A bodyguard for your money.',
   lead: 'Crypto has no undo button. Paste a token or an address here, and we’ll check it before you pay.',
-  facts: ['Nine tools', 'No account to check something', 'We never hold your money', 'Built for Ink'],
+  facts: ['Ten tools', 'No account to check something', 'We never hold your money', 'Built for Ink'],
   what: {
     title: 'You usually find out it was a scam after the money is gone.',
     text: 'Tuffbo is for the minute before that. Try a token without buying it, check an address before you send, and see who can still take money out of your wallet. If you’re happy with what you see, buy or pay on the same page.',
@@ -247,7 +262,7 @@ export const HOME = {
     note: 'We made these numbers up to show the idea.',
     button: 'Test a token now',
   },
-  all: 'Nine tools. Use one, or all of them.',
+  all: 'Ten tools. Use one, or all of them.',
   allText: 'They work on their own and they work together. If a check doesn’t go through, we’ll tell you.',
   pillars: {
     Payments: 'Get paid, and send dollars.',
@@ -272,6 +287,15 @@ export const HOME = {
     note: (opens: number) =>
       `In this example it opens at ${opens}. The real number is between 3 and 14, and it stays secret, so that nobody can count back to you.`,
   },
+  sift: {
+    title: (launched: string, passed: string) =>
+      `${launched} tokens launched on Ink in 24 hours. ${passed} made our list.`,
+    noNumbers: 'Thousands of tokens launch on Ink. Only a few make our list.',
+    text: 'Trading sites can show $4,000 in a pool that holds less than a cent. So we look up what’s really in there, then try to sell the token before you buy it. Whatever passes goes on the Shortlist.',
+    holders:
+      'Hold 100,000 $TUFF and you see each token as soon as it passes, with a ping on your phone. Everyone else sees it an hour later.',
+    button: 'Open the Shortlist',
+  },
   night: {
     title: 'Go to bed. We’ll stay up.',
     text: 'You checked the token before you bought it. But what if the owner blocks selling next week, at three in the morning? Night Watch tests your tokens around the clock and sends a warning to your phone. It’s for wallets that hold 100,000 $TUFF.',
@@ -279,11 +303,15 @@ export const HOME = {
   },
   token: {
     title: '$TUFF is live on Ink.',
-    text: 'Hold it, and we keep watching after you close the page. You don’t spend it or lock it up. It stays in your wallet.',
+    text: 'Hold it and you see new tokens an hour before everyone else, and we watch your wallet while you sleep. You don’t spend it or lock it up. It stays in your wallet.',
     rows: [
       [
-        'Hold 100,000',
-        'Night Watch tests the tokens in your wallet all day and night, and sends you a warning when one turns bad.',
+        'One hour ahead',
+        'With 100,000, the Shortlist shows you new tokens as soon as they pass our tests and pings your phone. Everyone else waits an hour.',
+      ],
+      [
+        'Night Watch',
+        'Also from 100,000. We test the tokens in your wallet all day and night, and sends you a warning when one turns bad.',
       ],
       [
         'Alarms',
@@ -920,6 +948,66 @@ export const GHOST = {
   move: 'Move the money away',
   leave: 'Back to my new addresses',
   tradeNote: 'Everything here is bought and sold by your new address. Your own wallet is not asked:',
+}
+
+export const SHORTLIST = {
+  intro:
+    'Our robot looks at every token that starts trading on Ink. It checks how much real money is in the pool, and then tries to sell the token. These are the ones from the last 24 hours that passed.',
+  asking: 'Getting the list…',
+  noAnswer: 'We can’t get the list right now. We’ll keep trying while this page is open.',
+  steps: {
+    launched: 'launched in the last 24 hours',
+    shown: 'look like they have $1,000 or more in the pool',
+    funded: 'really have it',
+    passed: 'passed our tests',
+  },
+  list: {
+    title: 'On the list now',
+    none: 'Nothing here right now. Most days only a handful of tokens pass.',
+    test: 'Test it again',
+    crowd: 'Check the buyers',
+    facts: (money: string, passed: number, tested: number) =>
+      `${money} in the pool. Passed ${ago(passed)}, last tested ${ago(tested)}.`,
+    note: 'Passing means we could sell it in our test and found no trap at that moment. It says nothing about the price, and many new tokens go to zero. We leave $TUFF off the list, because we can’t be a fair judge of our own token.',
+  },
+  early: {
+    title: (count: number) =>
+      count === 0
+        ? 'Want to see the next one before everyone else?'
+        : `${count} more passed in the last hour. Holders can already see ${count === 1 ? 'it' : 'them'}.`,
+    text: 'If your wallet holds 100,000 $TUFF, you see every token as soon as it passes and can get a ping on your phone. Without it, you see the same tokens an hour later. We warn everyone about traps right away.',
+    button: 'I hold $TUFF',
+  },
+  pings: {
+    title: 'You see everything right away',
+    text: 'Your wallet holds enough $TUFF, so there’s no wait for you.',
+    label: 'Ping me when a new token passes',
+    off: 'Notifications are still off in this browser.',
+    turnOn: 'Turn them on',
+  },
+  traps: {
+    title: 'Caught today',
+    none: 'No traps with real money in them right now.',
+    see: 'See why',
+    why: {
+      sell: 'We couldn’t sell it.',
+      theft: 'Its contract can take it out of your wallet.',
+      drain: 'Someone can empty its pool.',
+      impostor: 'It pretends to be another token.',
+    },
+    facts: (volume: string, wasListed: boolean) =>
+      `People traded ${volume} of it in 24 hours.${wasListed ? ' It was on our list before it turned bad.' : ''}`,
+  },
+  dry: {
+    title: 'Passed, then the money left',
+    left: (money: string) => `Only ${money} is left in the pool, so selling brings almost nothing.`,
+  },
+}
+function ago(minutes: number): string {
+  if (minutes < 1) return 'just now'
+  if (minutes < 60) return `${minutes} min ago`
+  const hours = Math.round(minutes / 60)
+  return hours === 1 ? 'an hour ago' : `${hours} hours ago`
 }
 
 export const WATCH = {

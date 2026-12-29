@@ -9,6 +9,7 @@ export const TOOL_PATHS = {
   smell: 'smell-the-address',
   letgo: 'let-go',
   watch: 'night-watch',
+  shortlist: 'shortlist',
 } as const
 
 const PAGE = new RegExp(`^/(?:pay|docs(?:/[a-z]+)?|(?:${Object.values(TOOL_PATHS).join('|')})(?:/\\w+)*)?$`)

@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { ink } from './client.ts'
 import { ART } from './art.ts'
 import scene from './art/hero.webp'
@@ -14,9 +14,14 @@ import { Mascot } from './mascot/Mascot.tsx'
 import type { Mood } from './mascot/Mascot.tsx'
 import { docsPath, readRoute } from './route.ts'
 import { TokenAddress } from './TokenAddress.tsx'
+import type { Counts } from '../src/shortlist/list.ts'
+import { Funnel } from './Funnel.tsx'
+import { readPublicShortlist } from './shortlist.ts'
 
 /** Opens a tool. `given` is checked there at once. It is handed over in memory and never put into the link. */
 export type OpenTool = (tool: ToolId, from: string, given?: string) => void
+/** These two have a large place of their own on the page. */
+const ON_ITS_OWN: ToolId[] = ['watch', 'shortlist']
 const PILLARS: Pillar[] = ['Payments', 'Trading', 'Privacy', 'Security']
 
 export function Home({ mood, open, onLimits }: { mood: Mood; open: OpenTool; onLimits(): void }) {
@@ -40,6 +45,8 @@ export function Home({ mood, open, onLimits }: { mood: Mood; open: OpenTool; onL
           <li key={fact}>{fact}</li>
         ))}
       </ul>
+
+      <Sift open={open} />
 
       <section className="what in" aria-labelledby="what">
         <div>
@@ -172,7 +179,7 @@ export function Home({ mood, open, onLimits }: { mood: Mood; open: OpenTool; onL
               <p>{HOME.pillars[pillar]}</p>
               <ul>
                 {(Object.keys(TOOLS) as ToolId[])
-                  .filter((id) => TOOLS[id].pillar === pillar && id !== 'watch')
+                  .filter((id) => TOOLS[id].pillar === pillar && !ON_ITS_OWN.includes(id))
                   .map((id) => (
                     <li key={id}>
                       <button type="button" className="poster" data-opener={id} onClick={() => open(id, id)}>
@@ -391,5 +398,41 @@ function Paste({ open, onReading }: { open: OpenTool; onReading(reading: boolean
         {HOME.clicked}
       </button>
     </form>
+  )
+}
+
+/** What happened to the new tokens of today, in real numbers from our server. */
+function Sift({ open }: { open: OpenTool }) {
+  const [counts, setCounts] = useState<Counts>()
+  useEffect(() => {
+    let current = true
+    void readPublicShortlist().then((view) => current && view && setCounts(view.counts))
+    return () => {
+      current = false
+    }
+  }, [])
+  const number = (n: number) => n.toLocaleString('en-US')
+  return (
+    <section className="sift" aria-labelledby="sift">
+      <div className="in">
+        <img src={ART.shortlist} width={800} height={800} alt="" loading="lazy" />
+        <div>
+          <h2 id="sift">
+            {counts ? HOME.sift.title(number(counts.launched), number(counts.passed)) : HOME.sift.noNumbers}
+          </h2>
+          <p>{HOME.sift.text}</p>
+          {counts && <Funnel counts={counts} />}
+          <p>{HOME.sift.holders}</p>
+          <button
+            type="button"
+            className="main"
+            data-opener="shortlist"
+            onClick={() => open('shortlist', 'shortlist')}
+          >
+            {HOME.sift.button}
+          </button>
+        </div>
+      </div>
+    </section>
   )
 }

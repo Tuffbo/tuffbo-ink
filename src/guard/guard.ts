@@ -20,7 +20,7 @@ import { readMoves, readRights, type Move, type Right } from './history.ts'
 import { both, compare, isNews, lookAt, readDecimals, readNames, type Look } from './look.ts'
 import { guardMessage, MESSAGE_LIFE_MS } from './message.ts'
 import { amountText, ethThatLeft, readTheMoves } from './moves.ts'
-import type { Pusher, Subscription } from './push.ts'
+import type { Notice, Pusher, Subscription } from './push.ts'
 import { aboutLeft, aboutPaid, aboutRight, aboutToken, aboutTraps, SAY, type Taker } from './words.ts'
 
 const MINUTE = 60_000
@@ -73,6 +73,7 @@ export type GuardState = {
   pushes: boolean
   hasApiKey: boolean
   quiet: Topic[]
+  pings: boolean
 }
 export type Guard = ReturnType<typeof openGuard>
 type Reply<T> = T | { problem: Problem }
@@ -148,17 +149,19 @@ export function openGuard({
       ...notes.slice(0, 3).map((note) => note.text),
       ...(notes.length > 3 ? [SAY.more(notes.length - 3)] : []),
     ].join('\n\n')
-    const notice = { text, path: (notes.length === 1 && notes[0]!.path) || PAGE }
+    await push(account, { text, path: (notes.length === 1 && notes[0]!.path) || PAGE })
+  }
+  async function push(account: Account, notice: Notice): Promise<void> {
     await Promise.all(
       account.devices.map(async (device) => {
         if (!device.push) return
-        const { push } = device
-        let sent = await pusher.send(push, notice)
+        const to = device.push
+        let sent = await pusher.send(to, notice)
         if (sent === 'failed') {
           await new Promise((resolve) => setTimeout(resolve, 2_000))
-          sent = await pusher.send(push, notice)
+          sent = await pusher.send(to, notice)
         }
-        if (sent === 'gone' && device.push === push) delete device.push
+        if (sent === 'gone' && device.push === to) delete device.push
       }),
     )
   }
@@ -251,6 +254,7 @@ export function openGuard({
       pushes: device.push !== undefined,
       hasApiKey: account.api !== undefined,
       quiet: account.quiet ?? [],
+      pings: account.pings === true,
     }
   }
   /** Changes something for a browser that is signed in, and answers with the new state. */
@@ -277,6 +281,24 @@ export function openGuard({
       const others = (account.quiet ?? []).filter((t) => t !== topic)
       account.quiet = isQuiet ? [...others, topic] : others
     })
+
+  const setPings = (key: string, isOn: boolean) =>
+    change(key, ({ account }) => {
+      if (isOn) account.pings = true
+      else delete account.pings
+    })
+  /** Tells every holder who asked for it that a token got on the Shortlist. */
+  const ping = (notice: Notice): Promise<void> =>
+    inTurns(
+      accounts.filter((a) => a.pings && a.pausedAt === undefined),
+      10,
+      (account) => push(account, notice),
+    )
+  /** Says whether this browser belongs to somebody who holds enough. */
+  const isHolder = (key: string): boolean => {
+    const found = signedIn(key)
+    return found !== undefined && found.account.pausedAt === undefined
+  }
 
   const setToken = (key: string, given: string, isOn: boolean) =>
     change(key, async ({ account }) => {
@@ -324,13 +346,23 @@ export function openGuard({
     })
     return 'problem' in done ? done : { apiKey }
   }
-  /** Takes one of the checks of today for the program with this key. */
-  async function useApiKey(apiKey: string): Promise<'ok' | 'unknown' | 'too-few' | 'used-up'> {
-    const print = fingerprint(apiKey),
-      account = accounts.find((a) => a.api === print)
+  const ownerOfApi = (apiKey: string) => {
+    const print = fingerprint(apiKey)
+    return accounts.find((a) => a.api === print)
+  }
+  /** Says whether the owner of this key for programs holds enough now. */
+  async function checkApiKey(apiKey: string): Promise<'ok' | 'unknown' | 'too-few'> {
+    const account = ownerOfApi(apiKey)
     if (!account) return 'unknown'
     const held = await heldBy(account.owner)
-    if (held !== null ? held < hold.watch : account.pausedAt !== undefined) return 'too-few'
+    return (held !== null ? held < hold.watch : account.pausedAt !== undefined) ? 'too-few' : 'ok'
+  }
+  /** Takes one of the checks of today for the program with this key. */
+  async function useApiKey(apiKey: string): Promise<'ok' | 'unknown' | 'too-few' | 'used-up'> {
+    const allowed = await checkApiKey(apiKey),
+      account = ownerOfApi(apiKey)
+    if (allowed !== 'ok') return allowed
+    if (!account) return 'unknown'
     const today = Math.floor(Date.now() / DAY)
     if (today !== day) [day, asked] = [today, new Map()]
     const count = asked.get(account.owner) ?? 0
@@ -590,9 +622,13 @@ export function openGuard({
     state,
     setPush,
     setQuiet,
+    setPings,
+    ping,
+    isHolder,
     setToken,
     setWallet,
     makeApiKey,
+    checkApiKey,
     useApiKey,
     leave,
     round,
