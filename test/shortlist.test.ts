@@ -194,16 +194,20 @@ test('reads the real money in a pool, not the number that looks nice', async () 
 })
 
 test('a token that people used the day before is not new', async () => {
-  const asked: object[] = [],
+  const asked: { address: Address; fromBlock: bigint; toBlock: bigint }[] = [],
     client = {
-      async getLogs(question: { address: Address }) {
+      async getLogs(question: { address: Address; fromBlock: bigint; toBlock: bigint }) {
         asked.push(question)
-        return question.address === A ? [{}] : []
+        return question.address === A && question.fromBlock < 170_000n ? [{}] : []
       },
     } as unknown as PublicClient
-  expect(await wasUsedBefore(client, A, 50_000n)).toBe(true)
-  expect(await wasUsedBefore(client, B, 50_000n)).toBe(false)
-  expect(asked[0]).toEqual({ address: A, fromBlock: 40_400n, toBlock: 50_000n })
+  expect(await wasUsedBefore(client, A, 200_000n)).toBe(true)
+  expect(await wasUsedBefore(client, B, 200_000n)).toBe(false)
+  // A quiet token can do nothing for hours, so a whole day is read, but not more than needed.
+  expect(asked.filter(({ address }) => address === A)).toHaveLength(4)
+  const last = asked.at(-1)!
+  expect(last.fromBlock).toBe(200_000n - 86_400n + 1n)
+  expect(asked.every(({ fromBlock, toBlock }) => toBlock - fromBlock < 10_000n)).toBe(true)
 })
 
 test('one failed answer of the market does not lose the others', async () => {

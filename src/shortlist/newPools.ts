@@ -3,6 +3,8 @@ import { DOLLARS } from '../pay/dollars.ts'
 
 /** One request for old events may cover 10,000 blocks. */
 const RANGE = 9_600n
+/** Ink makes one block every second. */
+const DAY = 86_400n
 const NEW_POOL = [
   parseAbiItem('event PairCreated(address indexed token0, address indexed token1, address pair, uint256)'),
   parseAbiItem(
@@ -48,10 +50,13 @@ export async function readNewPools(
   return found
 }
 
-/** Says whether the contract of a token already did something in the hours before this block. */
+/** Says whether the contract of a token already did something in the day before this block. */
 export async function wasUsedBefore(logs: PublicClient, token: Address, block: bigint): Promise<boolean> {
-  const [first] = await logs.getLogs({ address: token, fromBlock: block - RANGE, toBlock: block })
-  return first !== undefined
+  for (let end = block; end > block - DAY; end -= RANGE) {
+    const [first] = await logs.getLogs({ address: token, fromBlock: end - RANGE + 1n, toBlock: end })
+    if (first) return true
+  }
+  return false
 }
 
 type Sides = { token0?: Address; token1?: Address; currency0?: Address; currency1?: Address }
