@@ -107,7 +107,7 @@ export function openGuard({
   confirmMs = 15_000,
   mostAccounts = 500,
 }: Options) {
-  const { accounts, save } = openBook(folder)
+  const { accounts, save: write } = openBook(folder)
   const used = new Map<string, number>()
   const resting = new Map<Address, number>()
   const codes = new Map<Address, { code: string; until: number }>()
@@ -116,11 +116,18 @@ export function openGuard({
   let asked = new Map<Address, number>(),
     day = 0,
     stopped = false,
+    isClosed = false,
+    running: Promise<void> = Promise.resolve(),
     isAsked = false,
     wake = () => {
       isAsked = true
     }
 
+  /** After the end another server owns the file, so a late change must fail and not be lost in silence. */
+  const save = () => {
+    if (isClosed) throw new Error('Night Watch was handed over.')
+    write()
+  }
   const balances = async (questions: { owner: Address; token: Address }[]): Promise<(bigint | null)[]> =>
     (
       await askMany(
@@ -606,10 +613,11 @@ export function openGuard({
     while (!stopped) {
       let failed = false
       // The message could name a wallet, so only the kind of error is written.
-      await work().catch((error: Error) => {
+      running = work().catch((error: Error) => {
         failed = true
         console.error(`Night Watch: ${name} failed (${error.name})`)
       })
+      await running
       if (!stopped) await (failed ? new Promise<void>((r) => setTimeout(r, 10_000)) : pause())
     }
   }
@@ -649,9 +657,12 @@ export function openGuard({
         'a round',
       )
     },
-    stop() {
+    /** Ends the watch. A round that is running gets time to finish, so that nobody is warned twice. */
+    async close(waitMs = 60_000) {
       stopped = true
       wake()
+      await Promise.race([running, new Promise((resolve) => setTimeout(resolve, waitMs).unref())])
+      isClosed = true
     },
   }
 }

@@ -1,4 +1,5 @@
-import { mkdtempSync } from 'node:fs'
+import { mkdtempSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { getAddress, pad, toHex, type Address, type PublicClient } from 'viem'
 import { OUR_TOKEN } from '../src/ourToken.ts'
 import { openShortlist, type Tested } from '../src/shortlist/list.ts'
@@ -255,4 +256,33 @@ test('finds the tokens of new pools of every kind, without the money they trade 
   expect(ranges).toHaveLength(6)
   expect(ranges.every(([from, to]) => to - from < 10_000n)).toBe(true)
   expect([...(await readNewPools(client, 1n, 100n, [B])).keys()]).toEqual([A])
+})
+
+test('after a restart the last numbers stay until everything was read again', async () => {
+  const first = open()
+  first.bear(A)
+  first.market.set(A, {})
+  first.results.set(A, PASS)
+  await first.list.round()
+  const again = open(first.folder)
+  expect(again.list.view(false)).toMatchObject({
+    at: first.list.view(false).at,
+    counts: { launched: 1, shown: 1, funded: 1, passed: 1 },
+  })
+  await again.list.round()
+  expect(again.list.view(false).counts.launched).toBe(0)
+})
+
+test('a list that was handed over writes nothing and pings nobody', async () => {
+  const { list, folder, market, results, told, bear } = open()
+  await list.round()
+  const before = readFileSync(join(folder, 'shortlist.json'), 'utf8')
+  bear(A)
+  market.set(A, {})
+  results.set(A, PASS)
+  const round = list.round()
+  list.close()
+  await round
+  expect(told).toEqual([])
+  expect(readFileSync(join(folder, 'shortlist.json'), 'utf8')).toBe(before)
 })

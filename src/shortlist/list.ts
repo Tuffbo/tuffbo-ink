@@ -42,6 +42,8 @@ export type ShortlistView = {
   traps: TrapEntry[]
   /** They passed, and then the money left the pool. */ dry: Entry[]
 }
+type Seen = Omit<Counts, 'passed'>
+type Saved = { kept: Kept[]; isCaughtUp: boolean; at: number; seen: Seen }
 type Kept = Omit<Entry, 'passedAt'> & { passedAt?: number; dangers?: CheckId[]; isDry?: true }
 type Young = { at: number; market?: Market; readAt: number; triedAt: number; isNew?: true }
 type Options = {
@@ -74,16 +76,34 @@ export function openShortlist({
     young = new Map<Address, Young>(),
     kept = new Map<Address, Kept>()
   let at = 0,
-    isCaughtUp = false
+    before: Seen = { launched: 0, shown: 0, funded: 0 },
+    isReadOnce = false,
+    isCaughtUp = false,
+    isClosed = false
   try {
-    const saved = JSON.parse(readFileSync(file, 'utf8')) as { kept: Kept[]; isCaughtUp: boolean }
+    const saved = JSON.parse(readFileSync(file, 'utf8')) as Saved
     for (const entry of saved.kept) kept.set(entry.token, entry)
     isCaughtUp = saved.isCaughtUp
+    // After a short break the last numbers are still right. They bridge the time until the first round is over.
+    if (now() - saved.at < TOO_OLD_MS) ({ at, seen: before } = saved)
   } catch {
     // Everything in this file can be found again, so a missing or damaged one is no reason to stop.
   }
+  function seenNow(): Seen {
+    if (!isReadOnce) return before
+    const pools = [...young.values()].flatMap(({ market: pool }) => pool ?? [])
+    return {
+      launched: young.size,
+      shown: pools.filter(({ shown }) => shown >= MIN_MONEY).length,
+      funded: pools.filter(({ usd }) => usd >= MIN_MONEY).length,
+    }
+  }
   const save = () => {
-    writeFileSync(`${file}.new`, JSON.stringify({ kept: [...kept.values()], isCaughtUp }), { mode: 0o600 })
+    writeFileSync(
+      `${file}.new`,
+      JSON.stringify({ kept: [...kept.values()], isCaughtUp, at, seen: seenNow() } satisfies Saved),
+      { mode: 0o600 },
+    )
     renameSync(`${file}.new`, file)
   }
 
@@ -195,7 +215,9 @@ export function openShortlist({
     markDry()
     const { passed, isDone } = await testFunded()
     // Half a day in the numbers would look like a quiet day, so nothing is shown before everything was read once.
-    if (isRead || at > 0) at = now()
+    isReadOnce ||= isRead
+    if (isClosed) return
+    if (isReadOnce) at = now()
     // The first look finds a whole day at once. That is no news.
     if (isCaughtUp && passed.length > 0) onPass(passed)
     isCaughtUp ||= isRead && isDone
@@ -203,8 +225,7 @@ export function openShortlist({
   }
 
   function view(isHolder: boolean): ShortlistView {
-    const time = now(),
-      pools = [...young.values()].flatMap(({ market: pool }) => pool ?? [])
+    const time = now()
     const all = [...kept.values()].filter((entry) => time - entry.made < DAY),
       newest = [...all].sort((a, b) => (b.passedAt ?? b.testedAt) - (a.passedAt ?? a.testedAt))
     const good = newest.filter(
@@ -216,9 +237,7 @@ export function openShortlist({
       at,
       isHolder,
       counts: {
-        launched: young.size,
-        shown: pools.filter(({ shown }) => shown >= MIN_MONEY).length,
-        funded: pools.filter(({ usd }) => usd >= MIN_MONEY).length,
+        ...seenNow(),
         passed: good.length,
       },
       list,
@@ -229,5 +248,12 @@ export function openShortlist({
       dry: newest.filter((entry): entry is Entry => !!entry.passedAt && !entry.dangers && !!entry.isDry),
     }
   }
-  return { round, view }
+  return {
+    round,
+    view,
+    /** From now on nothing is written and nobody is told, also when a round is still running. */
+    close() {
+      isClosed = true
+    },
+  }
 }

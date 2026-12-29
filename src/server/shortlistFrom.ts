@@ -21,7 +21,8 @@ type Options = {
 
 /** Opens the Shortlist and keeps it fresh for as long as the server runs. */
 export function shortlistFrom({ client, logs, folder, wellKnown, guard }: Options): Shortlist {
-  let last: bigint | undefined
+  let last: bigint | undefined,
+    isOver = false
   const shortlist = openShortlist({
     folder,
     async newTokens() {
@@ -47,12 +48,18 @@ export function shortlistFrom({ client, logs, folder, wellKnown, guard }: Option
     },
   })
   void (async () => {
-    for (;;) {
+    while (!isOver) {
       await shortlist
         .round()
         .catch((error: Error) => console.error(`Shortlist: a round failed (${error.name})`))
       await new Promise((resolve) => setTimeout(resolve, PAUSE_MS))
     }
   })()
-  return shortlist
+  return {
+    ...shortlist,
+    close() {
+      isOver = true
+      shortlist.close()
+    },
+  }
 }

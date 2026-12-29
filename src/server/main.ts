@@ -95,6 +95,7 @@ type ServerOptions = {
   /** Sells checks to programs. */ shop?: Till
   /** Carries payments of others. */ courier?: Till
   /** Night Watch, and the checks for programs of holders. */ guard?: Till
+  /** False while this server is not ready for visitors. */ isReady?: () => boolean
 }
 
 /** Serves the page. Writes no log. Only Night Watch keeps something on the disk. */
@@ -107,7 +108,8 @@ export async function startServer({
   shop,
   courier,
   guard,
-}: ServerOptions): Promise<{ port: number; close(): Promise<void> }> {
+  isReady = () => true,
+}: ServerOptions): Promise<{ port: number; close(graceMs?: number): Promise<void> }> {
   const files = readFiles(dist)
   const always = securityHeaders()
   const tradingAnswer = JSON.stringify({ open: trading === 'on' })
@@ -155,6 +157,8 @@ export async function startServer({
       if (req.method !== 'GET' && req.method !== 'HEAD')
         return void res.writeHead(405, { ...always, allow: 'GET, HEAD' }).end()
       const path = req.url!.split('?')[0]!
+      if (path === '/healthz')
+        return void res.writeHead(isReady() ? 200 : 503, { ...always, 'cache-control': 'no-store' }).end()
       if (path === '/trading') {
         res.writeHead(200, { ...always, 'content-type': 'application/json', 'cache-control': 'no-store' })
         return void res.end(req.method === 'HEAD' ? undefined : tradingAnswer)
@@ -207,13 +211,22 @@ export async function startServer({
   })
   return {
     port: (server.address() as AddressInfo).port,
-    close: () =>
+    /** Answers that are on their way get this much time. */
+    close: (graceMs = 0) =>
       new Promise((resolve) => {
         server.close(() => resolve())
-        server.closeAllConnections()
+        if (graceMs === 0) return void server.closeAllConnections()
+        server.closeIdleConnections()
+        setTimeout(() => server.closeAllConnections(), graceMs).unref()
       }),
   }
 }
+
+/** Without the history only Ghost Trade is closed, so an update does not wait for it forever. */
+const LONGEST_WARM_UP_MS = 8 * 60_000
+/** Once ready, a server stays ready, also after it handed Night Watch over. */
+let hadDuty = false
+const wasOn = (duty: { isOn(): boolean }): boolean => (hadDuty ||= duty.isOn())
 
 if (import.meta.main) {
   const {
@@ -228,17 +241,31 @@ if (import.meta.main) {
     GUARD_FOLDER,
   } = process.env
   const services = servicesFrom({ PAY_KEY, PAY_TO }, ORIGIN, TRUST_PROXY === '1')
-  const guard = guardFrom({ PUSH_KEY, GUARD_FOLDER }, ORIGIN, TRUST_PROXY === '1')
-  const { port } = await startServer({
+  const watch = guardFrom({ PUSH_KEY, GUARD_FOLDER }, ORIGIN, TRUST_PROXY === '1'),
+    ghost = keepRailgun()
+  const { port, close } = await startServer({
     port: Number(PORT),
-    ghost: keepRailgun(),
+    ghost,
+    isReady: () => !watch || watch.duty.isAlone || wasOn(watch.duty),
     dist: join(import.meta.dirname, '../../dist'),
     ...(HOST && { host: HOST }),
     ...(TRADING && { trading: TRADING }),
     ...services,
-    ...(guard && { guard }),
+    ...(watch && { guard: watch.door }),
+  })
+  if (watch && !watch.duty.isAlone) {
+    // Another server is still working, so there is time to get everything ready before visitors come here.
+    const start = Date.now()
+    const timer = setInterval(() => {
+      if (!ghost.file('week') && Date.now() - start < LONGEST_WARM_UP_MS) return
+      clearInterval(timer)
+      watch.duty.ask()
+    }, 1_000)
+  }
+  process.once('SIGTERM', () => {
+    void Promise.allSettled([watch?.duty.close(), close(20_000)]).then(() => process.exit(0))
   })
   console.log(
-    `Listening on port ${port}. Trading is ${TRADING === 'on' ? 'on' : 'off'}. Pay Link is ${services.courier ? 'open' : 'closed'}. The paid checks are ${services.shop ? 'open' : 'closed'}. Night Watch is ${guard ? 'open' : 'closed'}.`,
+    `Listening on port ${port}. Trading is ${TRADING === 'on' ? 'on' : 'off'}. Pay Link is ${services.courier ? 'open' : 'closed'}. The paid checks are ${services.shop ? 'open' : 'closed'}. Night Watch is ${watch ? 'open' : 'closed'}.`,
   )
 }

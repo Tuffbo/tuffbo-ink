@@ -176,3 +176,13 @@ test('a program hears that a closed Pay Link took nothing', async () => {
     await closed.close()
   }
 })
+
+test('visitors are sent to a server only when it is ready', async () => {
+  let ready = false
+  const one = await startServer({ port: 0, dist, isReady: () => ready }),
+    ask = async () => (await fetch(`http://127.0.0.1:${one.port}/healthz`)).status
+  expect(await ask()).toBe(503)
+  ready = true
+  expect(await ask()).toBe(200)
+  await one.close()
+})

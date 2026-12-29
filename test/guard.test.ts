@@ -640,3 +640,12 @@ test('the ping says how much real money there is, and that new tokens can go to 
     '6 new tokens just passed our tests: T0, T1, T2, T3, T4 and more. New tokens can still go to zero.',
   )
 })
+
+test('after the handover a change fails, so that it is not lost in silence', async () => {
+  const { guard, folder } = open(),
+    key = await signIn(guard, await person()),
+    before = readFileSync(join(folder, 'night-watch.json'), 'utf8')
+  await guard.close()
+  await expect(guard.setQuiet(key, 'in', true)).rejects.toThrow('handed over')
+  expect(readFileSync(join(folder, 'night-watch.json'), 'utf8')).toBe(before)
+})

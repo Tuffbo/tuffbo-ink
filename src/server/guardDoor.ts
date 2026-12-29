@@ -154,6 +154,7 @@ export function openGuardDoor({
     if (isTooOften(visitor)) return say(429, { problem: 'no-answer' }, { 'retry-after': '60' })
     const body = await readJson(req)
     if (!body) return say(400, { problem: 'bad-request' })
-    return say(200, await act(body))
+    const answer = await act(body).catch(() => null)
+    return answer ? say(200, answer) : say(503, { problem: 'no-answer' }, { 'retry-after': '3' })
   }
 }

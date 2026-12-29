@@ -1,7 +1,7 @@
 import type { GuardState, Problem } from '../src/guard/guard.ts'
+import { askServer } from './askServer.ts'
 
 const KEY = 'tuffbo.watch'
-const PAGE_TIMEOUT_MS = 30_000
 
 export type Refused = { problem: Problem }
 export type Notices = 'on' | 'blocked' | 'unsupported' | 'failed'
@@ -29,11 +29,10 @@ export async function ask<T extends object = GuardState>(request: {
   [more: string]: unknown
 }): Promise<T | Refused> {
   try {
-    const answer = await fetch('/guard', {
+    const answer = await askServer('/guard', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(request),
-      signal: AbortSignal.timeout(PAGE_TIMEOUT_MS),
     })
     return (await answer.json()) as T | Refused
   } catch {
@@ -48,7 +47,7 @@ export async function turnOnNotices(key: string): Promise<Notices> {
   if (!canNotify()) return 'unsupported'
   try {
     if ((await Notification.requestPermission()) !== 'granted') return 'blocked'
-    const { publicKey } = (await (await fetch('/guard')).json()) as { publicKey: string }
+    const { publicKey } = (await (await askServer('/guard')).json()) as { publicKey: string }
     await navigator.serviceWorker.register('/watch-sw.js')
     const { pushManager } = await navigator.serviceWorker.ready
     // An older subscription may belong to another wallet or to an old key of our server.
