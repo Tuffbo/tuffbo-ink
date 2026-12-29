@@ -23,6 +23,16 @@ Use them at **[tuffbo.com](https://tuffbo.com)**. News is on [X](https://x.com/t
 
 The [docs](https://tuffbo.com/docs) show each one step by step.
 
+## $TUFF
+
+Our token lives on Ink at this address:
+
+```
+0x5B2b5fF510b7A72aCB8ecDdB5037D9Fcbb0DDe08
+```
+
+If the address is different, it isn’t ours. You don’t need the token to use any of the tools, and its price can drop to zero. More on [the token page](https://tuffbo.com/docs/token).
+
 ## Good to know
 
 - Your wallet’s key never leaves your wallet. The keys for private balances and one-time addresses are made in your browser from a signature, and they stay there.

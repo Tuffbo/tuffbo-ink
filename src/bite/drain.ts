@@ -140,13 +140,21 @@ export async function checkDrain(
     client.readContract({ address: pool.manager, abi, functionName: 'extsload', args: [word(slot)] })
   const state = hexToBigInt(keccak256(concat([id, word(POOLS_SLOT)])))
   const created = pool.createdBlock
-  const changes = (fromBlock: bigint, toBlock: bigint) =>
-    logs.getLogs({ address: pool.manager, event: modify, args: { id }, strict: true, fromBlock, toBlock })
-  const [slot0, liquidity, events, now] = await Promise.all([
+  const now = await client.getBlockNumber({ cacheTime: 0 })
+  // Nodes refuse a block that does not exist yet, which is where the first window of a new pool would end.
+  const changes = (fromBlock: bigint, end: bigint) =>
+    logs.getLogs({
+      address: pool.manager,
+      event: modify,
+      args: { id },
+      strict: true,
+      fromBlock,
+      toBlock: end < now ? end : 'latest',
+    })
+  const [slot0, liquidity, events] = await Promise.all([
     load(state),
     load(state + LIQUIDITY_OFFSET),
     changes(created, created + LAUNCH_WINDOW),
-    client.getBlockNumber({ cacheTime: 0 }),
   ])
   const tick = Number(BigInt.asIntN(24, hexToBigInt(slot0) >> 160n))
   const quoteIsFirst = isAddressEqual(currency0, pool.quote)

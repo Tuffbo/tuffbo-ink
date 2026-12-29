@@ -26,6 +26,8 @@ export function lateNode(client: PublicClient, lagMs: number): PublicClient {
             old = BigInt(answer.blockNumber) - 1n
             until = Date.now() + lagMs
           }
+          // This question may have been on its way before the receipt came. A node that is behind still names its old block.
+          if (method === 'eth_blockNumber' && Date.now() < until) return numberToHex(old)
           return answer
         },
       },

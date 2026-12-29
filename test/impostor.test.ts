@@ -1,3 +1,5 @@
+import type { Address } from 'viem'
+import { OUR_TOKEN } from '../src/ourToken.ts'
 import { checkImpostor } from '../src/bite/impostor.ts'
 
 test.each([
@@ -77,4 +79,22 @@ test('an unknown letter in place of one of INK is not called clear', () => {
   expect(checkImpostor('x', 'IN\u16b2').status).toBe('unknown')
   for (const honest of ['\u6f22\u5b57\u4eba', 'PNK', 'I\u2764', 'KIN', '\u20bfTC'])
     expect(checkImpostor('x', honest).status).toBe('clear')
+})
+test('our own token is named as ours, and a copy of our name is a danger', () => {
+  expect(checkImpostor('Tuffbo', 'TUFF', OUR_TOKEN.toLowerCase() as Address)).toMatchObject({
+    status: 'clear',
+    evidence: 'this is our own token, $TUFF',
+  })
+  const other = '0x1111111111111111111111111111111111111111'
+  for (const [name, symbol] of [
+    ['Tuffbo', 'TUFF'],
+    ['TUFFBO', 'X'],
+    ['x', '$tuffbo'],
+    ['Tuff\u200bbo', 'TUFF'],
+    ['Tuffbо', 'TUFF'],
+    ['Tuffbo V2', 'TUFF2'],
+  ])
+    expect(checkImpostor(name!, symbol!, other)).toMatchObject({ status: 'danger' })
+  // Other projects may use these letters without pretending to be us.
+  expect(checkImpostor('Tuff Guy', 'TUFF', other).status).toBe('clear')
 })

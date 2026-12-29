@@ -145,10 +145,13 @@ describe('the first page presents the product', () => {
   test('it says where the token stands, promises no discount yet, and warns of fakes', async () => {
     await visit('')
     const token = screen.getByRole('region', { name: HOME.token.title })
-    expect(token.textContent).toContain('$TUFF isn’t out yet, so it has no address')
+    expect(token.textContent).toContain('If the address is different, it isn’t ours')
+    expect(token.textContent).toContain('can drop to zero')
     expect(token.textContent).toContain('You’ll never need the token to check something')
     expect(token.textContent).not.toMatch(/fee|discount|pay less/i)
-    expect(within(token).getByRole('link').getAttribute('href')).toBe('/docs/token')
+    expect(within(token).getByRole('link', { name: HOME.token.more }).getAttribute('href')).toBe(
+      '/docs/token',
+    )
   })
   test('it ends with something to do', async () => {
     await visit('')

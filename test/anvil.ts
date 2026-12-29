@@ -1,5 +1,4 @@
 import { readFileSync } from 'node:fs'
-import { createServer } from 'node:net'
 import {
   createPublicClient,
   createWalletClient,
@@ -41,35 +40,18 @@ function artifact(name: string): { abi: Abi; bytecode: Hex } {
   return { abi: json.abi, bytecode: json.bytecode.object }
 }
 
-function freePort(): Promise<number> {
-  return new Promise((resolve, reject) => {
-    const s = createServer()
-    s.once('error', reject)
-    s.listen(0, '127.0.0.1', () => {
-      const { port } = s.address() as { port: number }
-      s.close(() => resolve(port))
-    })
-  })
-}
-
 /** Starts a private Anvil node. Uses its unlocked accounts, so no private key is needed. */
 export async function startChain(): Promise<Chain> {
-  const port = await freePort()
-  const rpcUrl = `http://127.0.0.1:${port}`
-  const { child, folder, stop } = startNode(['--port', String(port), '--chain-id', '57073'])
-  let spawnError: Error | undefined
-  child.once('error', (e) => {
-    spawnError = e
-  })
+  const { port, folder, stop } = startNode(['--chain-id', '57073'])
+  const rpcUrl = `http://127.0.0.1:${await port.catch(async (e) => {
+    await stop()
+    throw e
+  })}`
 
   const transport = http(rpcUrl, { retryCount: 0 })
   const pub = createPublicClient({ transport, pollingInterval: 20 })
   const wallet = createWalletClient({ transport })
   for (let i = 0; ; i++) {
-    if (spawnError) {
-      await stop()
-      throw spawnError
-    }
     try {
       await pub.getChainId()
       break

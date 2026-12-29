@@ -3,6 +3,7 @@ import { ART } from './art.ts'
 import { TOOLS } from './copy.ts'
 import { DOCS, type Topic } from './docs.ts'
 import { docsPath, toolPath } from './route.ts'
+import { TokenAddress } from './TokenAddress.tsx'
 
 const GROUPS: Topic['group'][] = ['Start here', 'Step by step', 'Help']
 
@@ -52,6 +53,7 @@ export function Docs({ topic: id }: { topic: string }) {
             {part.text?.map((t) => (
               <p key={t}>{t}</p>
             ))}
+            {part.address && <TokenAddress />}
             {part.steps && (
               <ol>
                 {part.steps.map((s) => (

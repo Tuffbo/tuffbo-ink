@@ -751,6 +751,34 @@
   line-height: 1.45;
 }
 
+/* The address of our token. It breaks anywhere, so that no letter is ever hidden. */
+.ca {
+  margin: 1.5rem 0;
+}
+.ca > p:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 1.1rem;
+  background: rgb(11 6 20 / 0.55);
+  border: 1px solid var(--line);
+}
+.ca code {
+  flex: 1 1 14rem;
+  min-width: 0;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+.ca .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1rem;
+}
+
 /* The same day twice: a comic page with rays behind two posters. The robot stands on the edge of each one. */
 .twice {
   position: relative;

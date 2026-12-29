@@ -123,7 +123,7 @@ export async function bite(
   if (!info) return report([unknown('sell', 'not a token contract')])
 
   // Needs no pool, so an imitation is found before anyone can trade it.
-  const impostor = checkImpostor(info.name, info.symbol)
+  const impostor = checkImpostor(info.name, info.symbol, token)
   deps.onFinding?.(impostor)
   const [found, creator, larger] = await Promise.all([
     findPool(client, token, deps.fetchFn, deps.logs).catch(() => ({ reason: NETWORK })),

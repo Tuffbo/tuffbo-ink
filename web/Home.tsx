@@ -13,6 +13,7 @@ import tasting from './mascot/tasting.webp'
 import { Mascot } from './mascot/Mascot.tsx'
 import type { Mood } from './mascot/Mascot.tsx'
 import { docsPath, readRoute } from './route.ts'
+import { TokenAddress } from './TokenAddress.tsx'
 
 /** Opens a tool. `given` is checked there at once. It is handed over in memory and never put into the link. */
 export type OpenTool = (tool: ToolId, from: string, given?: string) => void
@@ -193,6 +194,7 @@ export function Home({ mood, open, onLimits }: { mood: Mood; open: OpenTool; onL
           <div>
             <h2 id="token">{HOME.token.title}</h2>
             <p>{HOME.token.text}</p>
+            <TokenAddress />
             <dl>
               {HOME.token.rows.map(([when, text]) => (
                 <div key={when}>
@@ -202,9 +204,7 @@ export function Home({ mood, open, onLimits }: { mood: Mood; open: OpenTool; onL
               ))}
             </dl>
             <p className="status">{HOME.token.status}</p>
-            <a className="main" href={docsPath('token')}>
-              {HOME.token.more}
-            </a>
+            <a href={docsPath('token')}>{HOME.token.more}</a>
           </div>
         </div>
       </section>

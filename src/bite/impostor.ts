@@ -1,4 +1,6 @@
+import { isAddressEqual, type Address } from 'viem'
 import { mixesScripts, toLatin } from '../lookalikes.ts'
+import { OUR_TOKEN } from '../ourToken.ts'
 import type { Finding } from './types.ts'
 
 /** Words that turn "INK" into a claim to be the chain's own token. "INK ROUTER" is a project's name. */
@@ -70,7 +72,15 @@ function nearlyInk(raw: string): boolean {
 
 const MAX_NAME = 128
 
-export function checkImpostor(name: string, symbol: string): Finding {
+export function checkImpostor(name: string, symbol: string, token?: Address): Finding {
+  if (token && isAddressEqual(token, OUR_TOKEN))
+    return { check: 'impostor', status: 'clear', evidence: 'this is our own token, $TUFF' }
+  if ([name, symbol].some((field) => skeleton(field.slice(0, MAX_NAME)).includes('TUFFBO')))
+    return {
+      check: 'impostor',
+      status: 'danger',
+      evidence: `it uses our name, but our token has another address: ${OUR_TOKEN}`,
+    }
   const fields = [name.trim(), symbol.trim()]
   const fake = fields.some((field) => claimsInk(field.slice(0, MAX_NAME)))
   if (!fake && fields.some((field) => field.length > MAX_NAME))

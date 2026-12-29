@@ -134,7 +134,10 @@ async function readPoolKey(
   id: Hex,
   { dexId = '', pairCreatedAt: createdAt = 0 }: Pair,
 ): Promise<{ manager: Address; key: PoolKey; createdBlock: bigint } | null> {
-  const middle = await blockAt(client, BigInt(Math.floor(createdAt / 1000)))
+  const [middle, newest] = await Promise.all([
+    blockAt(client, BigInt(Math.floor(createdAt / 1000))),
+    client.getBlock(),
+  ])
   const known = Object.hasOwn(MANAGERS, dexId) ? MANAGERS[dexId]! : undefined
   const logs = (
     await old.getLogs({
@@ -143,7 +146,8 @@ async function readPoolKey(
       args: { id },
       strict: true,
       fromBlock: middle > HALF_WINDOW ? middle - HALF_WINDOW : 0n,
-      toBlock: middle + HALF_WINDOW,
+      // Nodes refuse a block that does not exist yet, which is where the window of a new pool would end.
+      toBlock: middle + HALF_WINDOW < newest.number ? middle + HALF_WINDOW : 'latest',
     })
   ).filter((log) => !known || isAddressEqual(log.address, known))
   if (logs.length > 1) throw new Error('the pool exists at two exchanges')

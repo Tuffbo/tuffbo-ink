@@ -271,11 +271,9 @@ describe('on a chain', () => {
     const keys = fresh()
     let shown = 0
     for (const paid of [19, 39, 58]) {
-      for (
-        let next;
-        (next = nextIndex((await findOneTime(client, keys, [])).used, shown)) !== null && next <= paid;
-      )
-        shown = next + 1
+      // Giving out an address changes nothing on the chain, so one search is enough until the next payment.
+      const { used } = await findOneTime(client, keys, [])
+      for (let next; (next = nextIndex(used, shown)) !== null && next <= paid;) shown = next + 1
       expect(shown).toBe(paid + 1)
       await pay(oneTime(keys, paid).address, 5n)
       expect((await findOneTime(client, keys, [])).used.at(-1)!.index).toBe(paid)

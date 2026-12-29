@@ -1,6 +1,16 @@
-import { createPublicClient, http, type Address, type PublicClient } from 'viem'
+import {
+  createPublicClient,
+  encodeAbiParameters,
+  getAddress,
+  http,
+  keccak256,
+  parseAbiParameters,
+  zeroAddress,
+  type Address,
+  type PublicClient,
+} from 'viem'
 import { findPool } from '../src/bite/pools.ts'
-import { checkSell, type Pool } from '../src/bite/trade.ts'
+import { checkSell, POOL_MANAGER, type Pool } from '../src/bite/trade.ts'
 import { startChain, type Chain, type Pooled } from './anvil.ts'
 
 let chain: Chain
@@ -129,4 +139,51 @@ test('every pool with real money is found, up to three, and the rest is counted'
     others: [{ address: more[0] }, { address: more[1] }],
     untested: 1,
   })
+})
+test('a pool from the last minutes is found, although nodes refuse blocks that do not exist yet', async () => {
+  const head = 100_000n,
+    made = head - 200n,
+    token = getAddress('0x5b2b5ff510b7a72acb8ecddb5037d9fcbb0dde08'),
+    key = { currency0: zeroAddress, currency1: token, fee: 0, tickSpacing: 60, hooks: zeroAddress },
+    id = keccak256(
+      encodeAbiParameters(parseAbiParameters('address, address, uint24, int24, address'), [
+        key.currency0,
+        key.currency1,
+        key.fee,
+        key.tickSpacing,
+        key.hooks,
+      ]),
+    )
+  const node = {
+    getBlock: async ({ blockNumber = head } = {}) => ({
+      number: blockNumber,
+      timestamp: 1_000_000n + blockNumber,
+    }),
+  } as unknown as PublicClient
+  const old = {
+    getLogs: async ({ fromBlock, toBlock }: { fromBlock: bigint; toBlock: bigint | 'latest' }) => {
+      if (toBlock !== 'latest' && toBlock > head)
+        throw new Error('block range extends beyond current head block')
+      return fromBlock <= made ? [{ address: POOL_MANAGER, args: key, blockNumber: made }] : []
+    },
+  } as unknown as PublicClient
+  const found = await findPool(
+    node,
+    token,
+    fakeFetch([
+      {
+        dexId: 'uniswap',
+        labels: ['v4'],
+        pairAddress: id,
+        pairCreatedAt: Number(1_000_000n + made) * 1000,
+        baseToken: { address: token },
+        quoteToken: { address: zeroAddress },
+        priceUsd: '0.000008',
+        priceNative: '0.000000005',
+        liquidity: { usd: 7000, base: 1, quote: 0.9 },
+      },
+    ]),
+    old,
+  )
+  expect(found).toMatchObject({ pool: { kind: 'v4', createdBlock: made } })
 })

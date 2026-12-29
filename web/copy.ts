@@ -259,8 +259,8 @@ export const HOME = {
       `In this example it opens at ${opens}. The real number is between 3 and 14, and it stays secret, so that nobody can count back to you.`,
   },
   token: {
-    title: '$TUFF is on the way.',
-    text: 'It’s our token, for people who use Tuffbo a lot. Here’s where it stands.',
+    title: '$TUFF is live on Ink.',
+    text: 'It’s our token, for people who use Tuffbo a lot. Here’s the address, and where it stands.',
     rows: [
       ['Now', 'All eight tools are open to everyone. You don’t need a token for any of them.'],
       [
@@ -269,7 +269,8 @@ export const HOME = {
       ],
       ['Always', 'You’ll never need the token to check something.'],
     ],
-    status: '$TUFF isn’t out yet, so it has no address. If someone offers it to you today, it isn’t ours.',
+    status:
+      'If the address is different, it isn’t ours. And even the real one can drop to zero, so don’t buy it with money you need.',
     more: 'More about the token',
   },
   end: {
@@ -325,7 +326,7 @@ export const BITE = {
   known: (name: string) =>
     `This is the published address of ${name}, so it is not a copy. We can’t test how it trades.`,
   check: {
-    impostor: 'Does it pretend to be an official INK token?',
+    impostor: 'Does it pretend to be an official INK token, or ours?',
     sell: 'Can you sell it again?',
     theft: 'Can someone take it out of your wallet?',
     drain: 'Can someone empty the pool?',

@@ -1,6 +1,12 @@
 import { HOW, X_ACCOUNT, type ToolId } from './copy.ts'
 
-type Part = { title: string; text?: string[]; steps?: string[]; list?: [name: string, text: string][] }
+type Part = {
+  title: string
+  text?: string[]
+  steps?: string[]
+  address?: true
+  list?: [name: string, text: string][]
+}
 export type Topic = {
   id: string
   group: 'Start here' | 'Step by step' | 'Help'
@@ -329,8 +335,13 @@ export const DOCS: Topic[] = [
     id: 'token',
     group: 'Start here',
     title: 'About $TUFF',
-    line: 'Our token isn’t out yet. Here’s what we can tell you today.',
+    line: 'Our token is live on Ink. Here’s the address, and what we can tell you today.',
     parts: [
+      {
+        title: 'The address',
+        text: ['This is the only $TUFF that’s ours. Compare every letter, not just the first few.'],
+        address: true,
+      },
       {
         title: 'What we know so far',
         list: [
@@ -351,8 +362,8 @@ export const DOCS: Topic[] = [
       {
         title: 'How to spot a fake',
         text: [
-          '$TUFF isn’t out yet, so it has no address. Other tokens may use the same letters, but none of them is ours.',
-          'When it launches, we’ll put the address on this page, at tuffbo.com.',
+          'Other tokens can use our name and our robot. If the address isn’t the one on this page, it isn’t ours.',
+          'Not sure? Paste the token into Bite First. If it calls itself Tuffbo and it isn’t ours, we’ll tell you.',
           `Our X account is ${X_ACCOUNT.name}. If an account with another name sends you an address, check it here first.`,
         ],
       },

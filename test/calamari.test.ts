@@ -167,3 +167,15 @@ test('more positions than we can read stay a warning, also in an old pool', asyn
     status: 'unknown',
   })
 })
+test('a pool from the last minutes is read too, although nodes refuse blocks that do not exist yet', async () => {
+  const strict = {
+    ...m.client,
+    getLogs: async (query: { toBlock?: unknown }) => {
+      const head = await m.client.getBlockNumber({ cacheTime: 0 })
+      if (typeof query.toBlock === 'bigint' && query.toBlock > head)
+        throw new Error('block range extends beyond current head block')
+      return m.client.getLogs(query as never)
+    },
+  }
+  expect(await checkDrain(m.client, strict as never, await open('calamari'))).toEqual(CONTRACT)
+})
