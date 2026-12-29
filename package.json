@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "license": "GPL-3.0-only",
-  "repository": "github:Tuffbo/ink-toolkit",
+  "repository": "github:Tuffbo/tuffbo-ink",
   "homepage": "https://tuffbo.com",
   "type": "module",
   "engines": {
